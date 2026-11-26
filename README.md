@@ -13,6 +13,44 @@ Forward -> Loss -> Backward -> Update
 
 세부 과제 안내는 함께 배포된 과제 문서 「과제 - 신경망을 이용한 손글씨 숫자 인식」을 먼저 읽으세요.
 
+## 팀 작업 브랜치
+
+`main`은 과제 템플릿과 공통 문서만 두는 브랜치입니다. 각자 자기 GitHub 아이디 브랜치에서 TODO를 직접 구현하고, 다른 사람 브랜치나 `main`에 구현 코드를 merge하지 않습니다.
+
+| 이름 | GitHub 아이디 | 작업 브랜치 |
+| --- | --- | --- |
+| Da0nn | `CatIsApple` | `CatIsApple` |
+| 허준강 | `HeoJunekang` | `HeoJunekang` |
+| 박정혁 | `ririzu1202` | `ririzu1202` |
+
+처음 한 번:
+
+```bash
+git clone https://github.com/CatIsApple/mnist-lab.git
+cd mnist-lab
+git switch <내 GitHub 아이디>     # 예: git switch HeoJunekang
+```
+
+작업할 때:
+
+```bash
+git switch <내 GitHub 아이디>
+git add src/ LEARNING_LOG.md REPORT.md
+git commit -m "day1: Affine.forward 구현"
+git push                          # 내 브랜치로만 push
+```
+
+`main`에 공통 문서가 추가되면 내 브랜치로 가져옵니다.
+
+```bash
+git switch <내 GitHub 아이디>
+git pull origin main
+```
+
+- `main`과 다른 사람 브랜치에는 push하지 않습니다.
+- `data/mnist.npz`는 commit하지 않습니다 (`.gitignore`에 포함).
+- 리뷰를 받고 싶으면 내 브랜치에서 `main`으로 PR을 열어 코멘트만 받고, merge하지 않고 닫습니다.
+
 ## 빠른 시작
 
 ```bash
