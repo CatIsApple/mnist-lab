@@ -19,7 +19,7 @@ Forward -> Loss -> Backward -> Update
 
 | 이름 | GitHub 아이디 | 작업 브랜치 |
 | --- | --- | --- |
-| Da0nn | `CatIsApple` | `CatIsApple` |
+| 김다온 | `CatIsApple` | `CatIsApple` |
 | 허준강 | `HeoJunekang` | `HeoJunekang` |
 | 박정혁 | `ririzu1202` | `ririzu1202` |
 
