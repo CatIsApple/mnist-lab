@@ -87,8 +87,8 @@ class Affine:
         dx = self.dW + self.db
         dW = self.dW
         db = self.db
-        dW = np.shape(W)
-        db = np.shape(b)
+        dW = np.shape(dW)
+        db = np.shape(db)
         dx = np.shape(x)
 
         return dx
