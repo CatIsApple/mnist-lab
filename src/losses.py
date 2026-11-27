@@ -86,7 +86,8 @@ class SoftmaxWithLoss:
         y_prob = exp / exp.sum(axis = 1, keepdims = True)
         
         
-        dx = (y_prob / shifted) -1
+        N = (y_prob * exp) + shifted
+        dx = (y_prob - exp) / N
         return dx
         # TODO: 위 1~3 순서대로 구현하세요.
         raise NotImplementedError("SoftmaxWithLoss.backward를 구현하세요.")
