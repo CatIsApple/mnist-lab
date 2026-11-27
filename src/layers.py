@@ -53,7 +53,7 @@ class Affine:
 
         self.x = x
         b = self.b
-        return x @ self.W + self.b
+        return np.dot(x,self.W) + self.b
 
         raise NotImplementedError("Affine.forward를 구현하세요.")
 
