@@ -37,7 +37,6 @@ class ReLU:
         self.mask = (x, )
         # TODO 2: x를 복사한 뒤 mask 위치를 0으로 만들어 반환하세요.
         a = np.copy(x)
-        mask = 0
         return a
         raise NotImplementedError("ReLU.forward를 구현하세요.")
 
