@@ -38,6 +38,8 @@ class Affine:
         self.db = np.zeros_like(b)
 
     def forward(self, x):
+        W = self.W
+        b = self.b
         """
         Args:
             x: (batch_size, input_dim)
@@ -49,10 +51,17 @@ class Affine:
             x (4, 784) @ W (784, 128) -> (4, 128), 여기에 b (128,)가 각 행에 더해집니다.
         """
         # TODO 1: backward에서 다시 써야 하므로 입력 x를 self.x에 저장하세요.
+        self.x = x
         # TODO 2: x @ W + b 를 계산해 반환하세요. b는 broadcasting으로 모든 행에 더해집니다.
+        y = x @ W + b
+        self.y = y
+        return y
         raise NotImplementedError("Affine.forward를 구현하세요.")
 
     def backward(self, dout):
+        W = self.W
+        b = self.b
+        x = self.x
         """
         Args:
             dout: (batch_size, output_dim) 다음 층에서 넘어온 gradient
@@ -67,10 +76,22 @@ class Affine:
         확인용 규칙:
             dW.shape == W.shape, db.shape == b.shape, dx.shape == x.shape
         """
+        
+
         # TODO 1: self.dW를 계산하세요. forward에서 저장한 x와 dout을 사용합니다.
+        self.dW = (dout, W)
         # TODO 2: self.db를 계산하세요. bias는 batch의 모든 샘플에 더해졌으므로
         #         gradient는 batch 방향으로 합쳐야 합니다.
+        self.db = (dout, b)
         # TODO 3: dx를 계산해 반환하세요.
+        dx = self.dW + self.db
+        dW = self.dW
+        db = self.db
+        dW = np.shape(W)
+        db = np.shape(b)
+        dx = np.shape(x)
+
+        return dx
         raise NotImplementedError("Affine.backward를 구현하세요.")
 
 
