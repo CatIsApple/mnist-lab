@@ -80,5 +80,13 @@ class SoftmaxWithLoss:
 
         검증: dx의 전체 합은 0에 가까워야 합니다. 왜 그런지 설명할 수 있어야 합니다.
         """
+        copy_prob = self.y_prob.copy()
+        shifted = copy_prob - copy_prob.max(axis = 1, keepdims = True)
+        exp = np.exp(shifted)
+        y_prob = exp / exp.sum(axis = 1, keepdims = True)
+        
+        
+        dx = (y_prob / shifted) -1
+        return dx
         # TODO: 위 1~3 순서대로 구현하세요.
         raise NotImplementedError("SoftmaxWithLoss.backward를 구현하세요.")
