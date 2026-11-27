@@ -27,10 +27,7 @@ class SoftmaxWithLoss:
         self.y_true = None
 
     def forward(self, logits, y_true):
-        a = np.arange(a)
-        W = np.zeros_like(W)
-        b = np.zeros_like(b)
-
+        
         """
         Args:
             logits: (batch_size, num_classes) 모델의 마지막 Affine 출력. 확률이 아닙니다.
@@ -53,23 +50,18 @@ class SoftmaxWithLoss:
 
         검증: 모든 logits가 0이면 확률이 모두 1/10이므로 손실은 ln(10) = 2.3026 이 됩니다.
         """
+
         # TODO: 위 1~4 순서대로 구현하세요.
-        #1
-        logits.max(axis=1, keepdims=True)
-        #2
-        sum(axis=1, keepdims=True)
-        #3
-        np.exe(...)
-        y_prob = (logits,a)
-        batch_size = y_prob
-        self.y_prob = [np.arange(batch_size), y_true]
+        shifted = logits - logits.max(axis = 1, keepdims = True)
+        exp = np.exp(shifted)
+        y_prob = exp / exp.sum(axis = 1, keepdims = True)
+        self.y_prob = y_prob
         self.y_true = y_true
 
-        #4
-        y_prob[np.arange(a), y_true]
-        np.clip
-        -np.log(...).mean()
-
+        N = logits.shape[0]
+        correct = y_prob[np.arange(N), y_true]
+        correct = np.clip(correct, 1e-7, 1.0)
+        return -np.log(correct).mean()
         raise NotImplementedError("SoftmaxWithLoss.forward를 구현하세요.")
 
     def backward(self):
