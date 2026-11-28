@@ -82,7 +82,7 @@ class SoftmaxWithLoss:
         """
         dx = self.y_prob.copy()                  
         N = dx.shape[0]                         
-        dx[np.arange(N), self.y_true] -= 1       
+        dx[np.arange(N), self.y_true] -= 1    
         return dx / N                            
         # TODO: 위 1~3 순서대로 구현하세요.
         raise NotImplementedError("SoftmaxWithLoss.backward를 구현하세요.")

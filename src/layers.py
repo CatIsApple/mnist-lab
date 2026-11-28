@@ -59,9 +59,6 @@ class Affine:
         raise NotImplementedError("Affine.forward를 구현하세요.")
 
     def backward(self, dout):
-        W = self.W
-        b = self.b
-        x = self.x
         """
         Args:
             dout: (batch_size, output_dim) 다음 층에서 넘어온 gradient
@@ -75,22 +72,16 @@ class Affine:
 
         확인용 규칙:
             dW.shape == W.shape, db.shape == b.shape, dx.shape == x.shape
-        """
-        
-
+        """ 
         # TODO 1: self.dW를 계산하세요. forward에서 저장한 x와 dout을 사용합니다.
-        self.dW = (dout, W)
+        do = dout.copy()
+        self.dW = (self.x , do)
         # TODO 2: self.db를 계산하세요. bias는 batch의 모든 샘플에 더해졌으므로
         #         gradient는 batch 방향으로 합쳐야 합니다.
-        self.db = (dout, b)
+        self.db = (do, )
         # TODO 3: dx를 계산해 반환하세요.
-        dx = self.dW + self.db
-        dW = self.dW
-        db = self.db
-        dW = np.shape(dW)
-        db = np.shape(db)
-        dx = np.shape(x)
-
+        self.dx = (do , self.W)
+        dx = (self.dx)
         return dx
         raise NotImplementedError("Affine.backward를 구현하세요.")
 
