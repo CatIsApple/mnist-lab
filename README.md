@@ -173,6 +173,8 @@ MNIST 데이터는 처음 실행할 때 `data/mnist.npz`로 자동으로 내려�
 | **② forward가 저장한 값을 확인하지 않음** | #5 | backward 전에 forward의 `self.` 목록부터 읽는다 |
 | **③ 공식의 적용 범위·호출 대상을 잘못 옮김** | #1, #2, #4 | "누가 / 무엇을 / 인자"를 먼저 적는다 |
 
+![내 실수 패턴: 패턴 → 실제 오답 코드 → 다음 규칙](images/mistake_patterns.svg)
+
 ---
 
 ## 9. 배운 점
@@ -199,6 +201,8 @@ MNIST 데이터는 처음 실행할 때 `data/mnist.npz`로 자동으로 내려�
 | `model.predict(x)` | `model.eval()` + `torch.no_grad()` | 중간값을 저장하지 않아 메모리 절약 |
 
 - `Affine → ReLU → Affine`은 트랜스포머 블록의 Feed-Forward Network(FFN)와 같은 모양이고, Softmax + Cross Entropy는 LLM의 다음 토큰 예측 손실과 같은 구조입니다.
+
+![직접 구현 → PyTorch 대응, 그리고 LLM에서 쓰이는 같은 구조](images/pytorch_mapping.svg)
 
 ---
 
