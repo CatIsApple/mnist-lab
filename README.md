@@ -31,7 +31,10 @@ Forward → Loss → Backward → Update
         ◀──── dx (B,784) ◀──── dx (B,H) ◀──── dlogits (B,10) ◀──── backward
 ```
 
-> 8곳 중 오래 막힌 곳은 Softmax backward, Affine backward, SGD였습니다.
+> 8곳 중 오래 막힌 곳은 세 군데였습니다.
+> - **출력층 · Softmax backward**: 공식을 배열의 어디까지 적용하는지 (→ 7번 #1, #2, #4)
+> - **은닉층 · Affine backward**: shape을 맞추려다 계산 대신 크기만 다룸 (→ 7번 #7)
+> - **업데이트 · SGD**: 값은 맞는데 레이어에 반영되지 않음 (→ 4번 표, `-=` 제자리 갱신)
 
 ---
 
@@ -129,7 +132,38 @@ MNIST 데이터는 처음 실행할 때 `data/mnist.npz`로 자동으로 내려�
 |   4 | Softmax backward | `N = (y_prob * exp) + shifted`    | **16 → 15 passed** / 36 (경고 7 → 0, 새 실패: 실제 -2.0, 기대 -0.5)                             | 배치 크기(행 개수)로 나눔                               |
 |   5 | ReLU backward    | 없는 `self.dx` 사용                   | `AttributeError: 'ReLU' object has no attribute 'dx'`             | `dx = dout.copy()`, `dx[self.mask] = 0`       |
 |   7 | Affine backward  | `np.shape(self.x, do)`를 계산 함수로 호출 | `TypeError: shape() takes 1 positional argument but 2 were given` | `@`, `.T`, `.sum(axis=0)`로 계산                 |
-|  12 | `train()` TODO 4 | `model.params(...)`처럼 괄호 호출       | `'dict' object is not callable`                                   | `optimizer.update(model.params, model.grads)` |
+
+**#1을 그렇게 쓴 이유**: docstring의 "정답 클래스 위치에서 1을 뺍니다"에서 "1을 뺀다"만 보고, 가장 짧게 풀려고 배열 전체에서 뺐습니다. "정답 클래스 위치"라는 적용 범위를 놓친 것입니다. 정답 칸만 1을 빼야 확률 합 1에서 1을 뺀 행 합이 0이 됩니다. 전체 10칸에서 빼면 1 − 10 = **−9**가 됩니다.
+
+**Softmax backward 코드 변화** (`git show <커밋>:src/losses.py`에서 꺼낸 원본)
+
+```python
+# ① 94c06b8 "dav2 진행중" (11-27 20:58) → 경고 7개, 16/36 passed
+copy_prob = self.y_prob.copy()
+shifted = copy_prob - copy_prob.max(axis = 1, keepdims = True)   # forward를 다시 계산
+exp = np.exp(shifted)
+y_prob = exp / exp.sum(axis = 1, keepdims = True)
+dx = (y_prob / shifted) -1                                        # #2: 0으로 나누기, #1: 전체 칸에서 1 빼기
+
+# ② cb368f2 "위험 요소 7제거 하지만 패스 -1" (11-27 22:52) → 경고 0개, 15/36 passed
+N = (y_prob * exp) + shifted                                      # #4: 배치 크기가 아닌 배열
+dx = (y_prob - exp) / N
+
+# ③ 현재 → Softmax backward 5개 통과
+dx = self.y_prob.copy()               # 1) forward가 저장한 확률을 복사 (softmax 재계산 없음)
+N = dx.shape[0]                       # 3) 배치 크기 = 행 수
+dx[np.arange(N), self.y_true] -= 1    # 2) 정답 칸에서만 1 빼기
+return dx / N                         # 3) 배치 크기로 나누기
+```
+
+| | ① | ② | ③ 현재 |
+| --- | --- | --- | --- |
+| softmax 재계산 | 함 | 함 | 안 함 (`self.y_prob` 사용) |
+| 1 빼는 곳 | 전체 칸 | 빼지 않음 | 정답 칸만 |
+| 나누는 값 | `shifted` (0 포함) | 배열 `N` | 배치 크기 `dx.shape[0]` |
+| 경고 | 7개 | 0개 | 0개 |
+
+8번 표에서는 #1, #2, #4를 패턴 ③(공식의 적용 범위)으로 묶었지만, ①과 ②에는 패턴 ②(forward가 저장한 값을 확인하지 않음)도 겹칩니다. `self.y_prob`가 이미 확률이라는 것을 확인했다면 backward에 `shifted`와 `exp`가 들어올 이유가 없었습니다.
 
 **Softmax backward `dx` 출력 변화** (같은 입력을 커밋별 코드로 다시 실행: 시도 1 = #2, 시도 2 = #4)
 
@@ -161,7 +195,7 @@ MNIST 데이터는 처음 실행할 때 `data/mnist.npz`로 자동으로 내려�
 | --- | --- | --- |
 | **① shape 맞추기를 코드로 만드는 일로 착각** | #7 | shape는 종이에서 맞추고, 코드는 `@`, `.T`, `.sum`만 쓴다 |
 | **② forward가 저장한 값을 확인하지 않음** | #5 | backward 전에 forward의 `self.` 목록부터 읽는다 |
-| **③ 공식의 적용 범위·호출 대상을 잘못 옮김** | #1, #2, #4, #12 | "누가 / 무엇을 / 인자"를 먼저 적는다 |
+| **③ 공식의 적용 범위·호출 대상을 잘못 옮김** | #1, #2, #4 | "누가 / 무엇을 / 인자"를 먼저 적는다 |
 
 ---
 
