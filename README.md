@@ -1,137 +1,224 @@
-# 과제 - 신경망을 이용한 손글씨 숫자 인식 
+# 🧠 NumPy 2층 신경망으로 손글씨 숫자 인식 (MNIST Lab)
 
-딥러닝 프레임워크 없이 NumPy로 2층 신경망의 핵심 계산을 직접 구현하는 교육용 과제입니다.
+> 딥러닝 프레임워크 없이 순수 NumPy로 `Forward → Loss → Backward → Update`를 직접 구현하고,
+> 단위 테스트 · `print()` shape 추적 · 수치 미분(`gradient_check`)으로 검증한 기록입니다.
+> 완성된 코드보다 **"어디서 틀렸고, 무엇을 확인해서 고쳤는가"** 에 무게를 뒀습니다.
 
-목표는 MNIST 정확도 경쟁이 아닙니다. 다음 흐름을 코드, 수식, 배열 shape으로 설명하고 핵심 forward/backward 계산을 직접 작성하는 것이 목표입니다.
+**발표 바로가기**: [1. 무엇을 만들었나](#s1) · [7. 트러블슈팅](#s7) · [8. 실수 패턴](#s8) · [10. PyTorch·LLM](#s10) · [11. AI 활용](#s11)
+
+---
+
+<a id="s1"></a>
+
+> [!NOTE]
+> ## 1. 무엇을 만들었나
+
+28×28(=784) 손글씨 이미지를 0~9로 분류하는 2층 신경망입니다. 직접 구현한 곳은 8곳(`Affine`·`ReLU`·`SoftmaxWithLoss`의 forward와 backward, `SGD.update`, `train()`의 4단계 연결)이고 나머지는 제공 코드입니다.
+
+**방식**: TODO 작성 → `pytest` 실패 확인 → 에러 메시지로 가설 → 수정 → 재실행. 미니배치마다 아래 네 단계를 순서대로 반복합니다.
 
 ```text
-입력 -> Affine -> ReLU -> Affine -> logits -> Softmax + Cross Entropy
-     <-   dx   <-  dx  <-   dx   <- gradient
-
-Forward -> Loss -> Backward -> Update
+Forward → Loss → Backward → Update
 ```
 
-세부 과제 안내는 함께 배포된 과제 문서 「과제 - 신경망을 이용한 손글씨 숫자 인식」을 먼저 읽으세요.
+### 입력층 · 은닉층 · 출력층이 코드의 어디인가
 
-## 팀 작업 브랜치
+```text
+  입력층 (B, 784)          은닉층 (B, H)                 출력층 (B, 10)
+ ┌──────────────┐   ┌───────────────────────┐   ┌──────────────────────────────┐
+ │ x_batch      │──▶│ Affine1: x @ W1 + b1  │──▶│ Affine2: h @ W2 + b2 → logits│
+ │ data.py      │   │   layers.py           │   │   layers.py                  │
+ │ reshape(-1,  │   │ ReLU: a[mask] = 0     │   │ SoftmaxWithLoss → loss ()    │
+ │   784)/255   │   │   activations.py      │   │   losses.py                  │
+ └──────────────┘   └───────────────────────┘   └──────────────────────────────┘
+        ◀──── dx (B,784) ◀──── dx (B,H) ◀──── dlogits (B,10) ◀──── backward
+```
 
-`main`은 과제 템플릿과 공통 문서만 두는 브랜치입니다. 각자 자기 GitHub 아이디 브랜치에서 TODO를 직접 구현하고, 다른 사람 브랜치나 `main`에 구현 코드를 merge하지 않습니다.
+> 8곳 중 오래 막힌 곳은 Softmax backward, Affine backward, SGD였습니다.
 
-| 이름 | GitHub 아이디 | 작업 브랜치 |
+
+[▶ 다음: 7. 트러블슈팅](#s7)
+---
+
+## 2. 프로젝트 구조
+
+```text
+mnist-lab/
+├── src/
+│   ├── layers.py        Affine (forward·backward 직접 구현), BatchNorm, Dropout
+│   ├── activations.py   ReLU (forward·backward 직접 구현)
+│   ├── losses.py        SoftmaxWithLoss (forward·backward 직접 구현)
+│   ├── optimizers.py    SGD.update (직접 구현), Adam
+│   ├── training.py      train() 4단계 연결 (직접 구현), gradient_check, evaluate
+│   ├── network.py       TwoLayerNet: 레이어 조립, grads 수집
+│   └── data.py          MNIST 불러오기, 0~1 정규화
+├── tests/               pytest 36개
+├── tools/selfcheck.py   forward shape 추적
+└── mnist_lab.ipynb      Day 1~3 실습 노트북
+```
+
+직접 구현한 곳은 8곳이고, 나머지(`network.py`, `data.py`, BatchNorm, Dropout, Adam, `gradient_check`)는 제공 코드입니다.
+
+---
+
+## 3. 실행 방법
+
+```powershell
+python -m venv .venv
+.venv\Scripts\python.exe -m pip install -r requirements.txt
+.venv\Scripts\python.exe -m pytest tests -q          # 전체 테스트
+.venv\Scripts\python.exe tools\selfcheck.py --all     # forward shape 추적
+```
+
+MNIST 데이터는 처음 실행할 때 `data/mnist.npz`로 자동으로 내려받습니다.
+
+---
+
+## 4. 구현 내용
+
+| 파일 | 함수 | forward | backward | 핵심 |
+| --- | --- | --- | --- | --- |
+| `layers.py` | `Affine` | `y = x @ W + b`, `self.x` 저장 | `dW = x.T @ dout`, `db = sum(dout, axis=0)`, `dx = dout @ W.T` | 결과 shape이 원래 변수와 같도록 `.T` 위치를 정함 |
+| `activations.py` | `ReLU` | `mask = x <= 0`, `a[mask] = 0` | `dx = dout.copy()`, `dx[mask] = 0` | forward의 mask를 그대로 재사용 |
+| `losses.py` | `SoftmaxWithLoss` | max-shift → softmax → `np.clip` → 평균 CE | `(확률 − one-hot) / N` | 오버플로우와 `log(0)` 방지, 행 합 0 |
+| `optimizers.py` | `SGD.update` | - | `params[key] -= lr * grads[key]` | 레이어와 배열을 공유하므로 제자리 갱신 |
+| `training.py` | `train()` | `model.forward` → `criterion.forward` | `criterion.backward` → `model.backward` → `optimizer.update` | 미니배치마다 4단계 반복 |
+
+**파라미터 수** = `784·H + H + H·10 + 10` → `H=128`이면 **101,770**개 (`evaluate()` 반환값과 일치)
+
+**반드시 성립해야 하는 조건**
+- `dW.shape == W.shape`, `db.shape == b.shape`, `dx.shape == x.shape`
+- `y_prob`의 각 행 합은 `1.0`, `dlogits`의 각 행 합은 `0`
+- `loss`는 `shape ()`인 스칼라
+
+---
+
+## 5. 검증 결과
+
+*(2026-11-30 직접 실행)*
+
+| 검증 | 실행 조건 | 결과 | 확인한 것 |
+| --- | --- | --- | --- |
+| 전체 테스트 | `pytest tests -q` | **36 passed** (0.89s) | 전체 불변조건 |
+| Gradient Check | `gradient_check(model, criterion, x, y)`, `B=2`, `H=16` | 통과, 최대 상대 오차 `0.00e+00` (기준 `1e-06`) | backward가 수치 미분과 일치 |
+| Synthetic Smoke | `test_training_smoke.py` | 6개 모두 통과 (36 passed에 포함) | 네 단계 연결과 parameter 변화 |
+| `selfcheck --all` | `python tools/selfcheck.py --all` | `(2, 784) → (2, 16) → (2, 16) → (2, 10)` | forward shape 흐름 |
+| 초기 loss | 무작위 입력 `B=2`, 학습 전 모델 | `2.1833` | `ln 10 ≈ 2.3026` 근처인지 (모든 logits가 같을 때의 `ln 10` 정확값 검사는 테스트가 담당) |
+
+---
+
+## 6. 학습 결과 (MNIST)
+
+| 항목 | 값 |
+| --- | --- |
+| hidden size / batch size | 128 / 128 |
+| optimizer / learning rate | SGD, 0.1 |
+| epochs | 10 |
+| 첫 epoch loss → 마지막 epoch loss | 0.4561 → 0.0903 |
+| 테스트 정확도 | **97.05%** (10,000장) |
+| 학습 시간 | 약 6~7초 |
+
+![테스트 이미지 앞 20장 예측 결과](images/digits_예측.png)
+
+테스트 이미지 앞 20장 중 19장을 맞혔고, 9번째 이미지의 5를 6으로 읽었습니다. 학습 전에는 대부분을 2로 예측했습니다. 정확도는 관찰값이며 과제 통과 기준이 아닙니다.
+
+---
+
+<a id="s7"></a>
+
+> [!NOTE]
+> ## 7. 트러블슈팅 / 오답노트
+
+|   # | 구현               | 처음 한 실수                           | 증상                                                                | 해결                                            |
+| --: | ---------------- | --------------------------------- | ----------------------------------------------------------------- | --------------------------------------------- |
+|   1 | Softmax backward | `-= 1`을 배열 **전체**에 적용             | 행 합이 0이 아니라 **-9**                                                | `dx[np.arange(N), self.y_true] -= 1`          |
+|   2 | Softmax backward | `/ shifted`로 나눔                   | `divide by zero` 경고 7개                                            | 나눗셈 제거 (공식에 없음)                               |
+|   4 | Softmax backward | `N = (y_prob * exp) + shifted`    | **16 → 15 passed** / 36 (경고 7 → 0, 새 실패: 실제 -2.0, 기대 -0.5)                             | 배치 크기(행 개수)로 나눔                               |
+|   5 | ReLU backward    | 없는 `self.dx` 사용                   | `AttributeError: 'ReLU' object has no attribute 'dx'`             | `dx = dout.copy()`, `dx[self.mask] = 0`       |
+|   7 | Affine backward  | `np.shape(self.x, do)`를 계산 함수로 호출 | `TypeError: shape() takes 1 positional argument but 2 were given` | `@`, `.T`, `.sum(axis=0)`로 계산                 |
+|  12 | `train()` TODO 4 | `model.params(...)`처럼 괄호 호출       | `'dict' object is not callable`                                   | `optimizer.update(model.params, model.grads)` |
+
+**Softmax backward `dx` 출력 변화** (같은 입력을 커밋별 코드로 다시 실행: 시도 1 = #2, 시도 2 = #4)
+
+![Softmax backward dx 출력: 시도 1 → 시도 2 → 최종](images/softmax_backward_시도비교.svg)
+
+**Affine backward에서 `.T`를 붙일 곳** (#7 해결: `np.shape` 대신 shape 규칙으로 고름)
+
+![Affine backward shape 퍼즐: dW, dx, db](images/affine_backward_shape.svg)
+
+### 7-1. 경고 7개는 어디서 나왔고, 왜 통과가 하나 줄었나
+
+- **경고 7개의 원인**: `shifted = logits - max`라서 각 행의 최댓값 자리는 항상 0입니다. 그래서 `y_prob / shifted`는 행마다 0으로 나누기가 되고, NumPy가 `RuntimeWarning: divide by zero`를 냅니다. backward를 부르는 테스트마다 경고가 쌓여 pytest 요약에 7개로 모였습니다. `/ shifted`를 지우자 경고도 사라졌습니다.
+- **통과가 16 → 15로 줄어든 원인**: 이전 코드는 틀린 값을 냈지만 느슨한 검사(shape만 보는 검사 등) 하나를 우연히 통과했습니다. 수정 후의 `N = (y_prob * exp) + shifted`도 올바른 gradient가 아니어서 값 검사 테스트 `test_backward_divides_by_batch_size`가 제대로 실패했습니다. 새 버그가 생긴 것이 아니라 가려져 있던 오답이 드러난 것입니다.
+- 마지막으로 정답 속성 이름이 `self.y_true`인 것을 확인하고 Softmax backward 5개가 모두 통과했습니다(36개 중 **18 passed**).
+
+### 내 예측이 틀렸던 순간
+
+4차 기록에 "smoke 테스트는 레이어 backward만 고치면 통과한다"고 적었는데, 7차 실행에서 `NotImplementedError: train()의 TODO 1~4를 구현하세요.`가 나왔습니다. 경고 7개도 처음에는 원인을 짐작만 했고, 코드를 지운 뒤 경고가 사라진 것으로 확인했습니다. **추정과 관측을 구분해서 적어야 한다**는 것을 이때 배웠습니다.
+
+
+[▶ 다음: 8. 실수 패턴](#s8)
+---
+
+<a id="s8"></a>
+
+> [!NOTE]
+> ## 8. 내 실수 패턴 돌아보기
+
+| 패턴 | 해당 오답 | 다음에 지킬 규칙 |
 | --- | --- | --- |
-| 김다온 | `CatIsApple` | `CatIsApple` |
-| 허준강 | `HeoJunekang` | `HeoJunekang` |
-| 박정혁 | `ririzu1202` | `ririzu1202` |
+| **① shape 맞추기를 코드로 만드는 일로 착각** | #7 | shape는 종이에서 맞추고, 코드는 `@`, `.T`, `.sum`만 쓴다 |
+| **② forward가 저장한 값을 확인하지 않음** | #5 | backward 전에 forward의 `self.` 목록부터 읽는다 |
+| **③ 공식의 적용 범위·호출 대상을 잘못 옮김** | #1, #2, #4, #12 | "누가 / 무엇을 / 인자"를 먼저 적는다 |
 
-처음 한 번:
 
-```bash
-git clone https://github.com/CatIsApple/mnist-lab.git
-cd mnist-lab
-git switch <내 GitHub 아이디>     # 예: git switch HeoJunekang
+[▶ 다음: 10. PyTorch·LLM](#s10)
+---
+
+## 9. 배운 점
+
+1. **Shape 기반 사고** — `dW.shape == W.shape`만 잡으면 전치와 곱셈 순서가 하나로 정해집니다.
+2. **저장한 값만 backward에서 쓸 수 있다** — forward가 `self`에 남긴 재료(`self.x`, `self.mask`, `self.y_prob`)만 backward가 씁니다.
+3. **수학식 ≠ 구현** — max-shift, `np.clip`, `-=` 제자리 갱신처럼 식에 보이지 않는 규칙이 있습니다.
+4. **추정과 관측을 구분하기** — 통과가 줄어든 것(16 → 15)이 퇴보가 아니라 가려진 오류가 드러난 것일 수 있습니다.
+
+**작은 발견들**
+- NumPy 출력에서 `0.` 뒤 공백은 가장 긴 숫자(`0.16556627`, 10글자)에 열을 맞추는 `repr` 규칙이며, 값에는 영향이 없습니다.
+- `seed = 0`은 무작위 초기화를 고정해 재현하기 위한 값, `verbose = False`는 진행 출력을 끄는 옵션입니다.
+
+---
+
+<a id="s10"></a>
+
+> [!NOTE]
+> ## 10. PyTorch · LLM으로 이어지는 관점
+
+| 직접 구현한 것 | PyTorch | 연결 |
+| --- | --- | --- |
+| `model.forward(x, train=True)` | `model.train(); model(x)` | BatchNorm·Dropout 동작 모드 |
+| `criterion.backward()` + `model.backward(dout)` | `loss.backward()` | autograd도 순전파 중간값을 저장했다가 꺼내 씀 |
+| `optimizer.update(model.params, model.grads)` | `optimizer.step()` | 제자리 갱신 |
+| `model.predict(x)` | `model.eval()` + `torch.no_grad()` | 중간값을 저장하지 않아 메모리 절약 |
+
+- `Affine → ReLU → Affine`은 트랜스포머 블록의 Feed-Forward Network(FFN)와 같은 모양이고, Softmax + Cross Entropy는 LLM의 다음 토큰 예측 손실과 같은 구조입니다.
+
+
+[▶ 다음: 11. AI 활용](#s11)
+---
+
+<a id="s11"></a>
+
+> [!NOTE]
+> ## 11. AI 활용 기록
+
+AI는 **수식·shape 설명, NumPy API 확인, 내 코드의 에러 메시지 해석**에만 썼고, 받은 설명은 단위 테스트나 `print()`로 다시 확인했습니다.
+
+```text
+TODO 작성 → 테스트 실패 → AI에게 이해 못한 개념이나 방향성 요청 → 내 코드로 수정 → pytest 재실행 → LEARNING_LOG 기록
 ```
 
-작업할 때:
-
-```bash
-git switch <내 GitHub 아이디>
-git add src/ LEARNING_LOG.md REPORT.md
-git commit -m "day1: Affine.forward 구현"
-git push                          # 내 브랜치로만 push
-```
-
-`main`에 공통 문서가 추가되면 내 브랜치로 가져옵니다.
-
-```bash
-git switch <내 GitHub 아이디>
-git pull origin main
-```
-
-- `main`과 다른 사람 브랜치에는 push하지 않습니다.
-- `data/mnist.npz`는 commit하지 않습니다 (`.gitignore`에 포함).
-- 리뷰를 받고 싶으면 내 브랜치에서 `main`으로 PR을 열어 코멘트만 받고, merge하지 않고 닫습니다.
-
-## 빠른 시작
-
-```bash
-conda create -n mnist-nn python=3.12 -y
-conda activate mnist-nn
-pip install -r requirements.txt
-python download_mnist.py
-
-pytest tests/ -v
-python tools/selfcheck.py --day 1
-```
-
-처음 전체 테스트가 실패하는 것은 정상입니다. 현재 Day의 TODO를 직접 구현하고 해당 테스트부터 통과시키세요.
-
-모든 명령은 프로젝트 루트(`README.md`가 있는 폴더)에서 실행합니다.
-
-### Mac
-
-1. [Miniconda](https://docs.conda.io/en/latest/miniconda.html)를 설치합니다. Apple Silicon은 `arm64`, Intel Mac은 `x86_64` 설치 파일을 선택합니다.
-2. 터미널을 새로 열고 위 "빠른 시작" 명령을 순서대로 실행합니다.
-
-### Windows
-
-1. [Miniconda](https://docs.conda.io/en/latest/miniconda.html) Windows 설치 파일을 설치합니다.
-2. 시작 메뉴에서 **Anaconda Prompt (miniconda3)** 를 열고 프로젝트 폴더로 이동합니다.
-   ```bat
-   cd C:\path\to\mnist-lab
-   ```
-3. 위 "빠른 시작" 명령을 순서대로 실행합니다. PowerShell에서 `conda activate`가 동작하지 않으면 `conda init powershell` 실행 후 터미널을 다시 엽니다.
-
-### Colab
-
-`mnist_lab.ipynb`를 Colab에서 열고 맨 위 환경설정 셀을 실행하면 저장소 URL과 GitHub token을 묻습니다. 저장소 URL은 `https://github.com/USERNAME/mnist-lab`처럼 입력하고, 공개 저장소라면 token 입력란에서 Enter를 누릅니다.
-
-### 데이터
-
-`python download_mnist.py`가 MNIST를 `data/mnist.npz`에 저장합니다. 노트북이나 `load_mnist()`를 처음 실행할 때도 파일이 없으면 자동으로 내려받습니다. `data/mnist.npz`는 `.gitignore`에 포함되어 있으므로 commit하지 않습니다.
-
-## 직접 구현하는 범위
-
-| Day | 파일 | 구현 대상 |
-| ---: | --- | --- |
-| 1 | `src/layers.py` | `Affine.forward` |
-| 1 | `src/activations.py` | `ReLU.forward` |
-| 1 | `src/losses.py` | `SoftmaxWithLoss.forward` |
-| 2 | `src/losses.py` | `SoftmaxWithLoss.backward` |
-| 2 | `src/activations.py` | `ReLU.backward` |
-| 2 | `src/layers.py` | `Affine.backward` |
-| 3 | `src/optimizers.py` | `SGD.update` |
-| 3 | `src/training.py` | `train()`의 Forward, Loss, Backward, Update 연결 |
-
-`TwoLayerNet`, 데이터 처리, 미니배치, Adam, BatchNorm, Dropout, gradient check, 평가와 그래프 코드는 제공됩니다. 제공 코드를 다시 작성할 필요는 없지만 핵심 함수가 어디서 호출되는지는 읽어야 합니다.
-
-## 3일 진행
-
-| Day | 주제 | 주요 검증 |
-| ---: | --- | --- |
-| 1 | Forward, logits, loss | 작은 배열 값, shape, 초기 loss |
-| 2 | Backward와 chain rule | backward 실제 값, gradient check |
-| 3 | SGD와 end-to-end 학습 | Synthetic Smoke, 전체 테스트, MNIST baseline 1회 |
-
-- 정확도 임계값과 learning-rate·optimizer·hidden-size 비교는 필수가 아닙니다.
-- 테스트를 빨리 통과했다면 추가 실험보다 수식, shape, 중간값, gradient 흐름을 먼저 설명하세요.
-- 실제 MNIST에서는 고정 baseline을 한 번 실행해 loss 감소와 관찰 정확도만 기록합니다.
-
-## AI 활용
-
-AI는 수식과 shape 설명, NumPy API 확인, 자신이 작성한 코드의 오류 메시지 해석에 사용할 수 있습니다. TODO 함수 전체 구현이나 테스트 정답 코드를 생성해 붙여 넣는 용도로 사용하지 않습니다. 받은 설명은 작은 배열, 단위 테스트, gradient check 중 하나로 직접 검증하고 `LEARNING_LOG.md`와 `REPORT.md`에 기록합니다.
-
-## 완료 기준
-
-```bash
-python tools/selfcheck.py --all
-```
-
-다음을 모두 완료하면 과제를 마친 것입니다.
-
-- 전체 테스트와 gradient check 통과
-- Synthetic Smoke에서 loss 감소와 parameter 변화 확인
-- MNIST baseline 1회 실행과 loss 변화 기록
-- `REPORT.md`와 AI·참고 기록 작성
-- 핵심 계산을 코드 없이 수식과 shape으로 설명
-
-높은 정확도나 여러 설정 실험은 완료 기준이 아닙니다.
+| 날짜 | AI에게 받은 것 | 검증 방법 |
+| --- | --- | --- |
+| 11-27 | `-=`가 모든 칸에 적용되는 원인, fancy indexing | `pytest` 재실행 → Softmax backward 5/5, 18/36 |
+| 11-28 | ReLU backward, Affine backward의 shape 규칙과 `.T`의 뜻 | `pytest` 재실행 → ReLU backward 2/2, 20/36 |
+| 11-29 | `np.shape`를 계산에 쓰면 안 되는 이유, `-=` 제자리 갱신, `train()` 4단계 호출 순서 | `pytest` 재실행 → 26 → 30 → 36/36 |
