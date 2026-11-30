@@ -6,7 +6,7 @@
 
 | 반   | 팀명  | 팀원  | 구현·리뷰 방식 |
 | --- | --- | --- | -------- |
-| 301 | 6   |     |          |
+| 301 |  6  |  박정혁  |  print() 사용  |
 
 
 
@@ -15,18 +15,18 @@
 실제 실행한 batch의 shape를 채우세요.
 
 ```text
-x_batch                       (B, 784)
--> Affine 1                   (B, H)
--> ReLU                       (B, H)
--> Affine 2 / logits          (B, 10)
--> SoftmaxWithLoss            scalar
+x_batch                       (2, 784)
+-> Affine 1                   (2, 16)
+-> ReLU                       (2, 16)
+-> Affine 2 / logits          (2, 10)
+-> SoftmaxWithLoss            scalar  () <- ()
 
 loss
--> dlogits                    (B, 10)
--> Affine 2 backward          dW2 / db2 / dx
--> ReLU backward              (B, H)
--> Affine 1 backward          dW1 / db1 / dx
--> optimizer update
+-> dlogits                    (2, 10)
+-> Affine 2 backward          dW2 (16, 10) / db2(10, ) / dx(2, 16)
+-> ReLU backward              (2, 16)
+-> Affine 1 backward          dW1(784, 16) / db1(16, ) / dx(2, 784)
+-> optimizer update           {'W1': (784, 16), 'b1': (16,), 'W2': (16, 10), 'b2': (10,)}
 ```
 
 `Forward -> Loss -> Backward -> Update`가 이 순서여야 하는 이유를 설명하세요.
@@ -94,9 +94,9 @@ loss
 
 ## 6. 참고와 AI 사용 기록
 
-| 출처 | 질문·참고 내용 | 내가 먼저 시도한 것 | 직접 검증한 방법 |
-| --- | --- | --- | --- |
-| 교재 / 동료 / AI |  |  |  |
+| 출처           | 질문·참고 내용 | 내가 먼저 시도한 것 | 직접 검증한 방법 |
+| ------------ | -------- | ----------- | --------- |
+| 교재 / 동료 / AI |          |             |           |
 
 ## 7. 회고
 
