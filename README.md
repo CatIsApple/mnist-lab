@@ -153,8 +153,10 @@ MNIST 데이터는 처음 실행할 때 `data/mnist.npz`로 자동으로 내려�
 
 - **경고 7개의 원인**: `shifted = logits - max`라서 각 행의 최댓값 자리는 항상 0입니다.
 - 그래서 `y_prob / shifted`는 행마다 0으로 나누기가 되고, NumPy가 `RuntimeWarning: divide by zero`를 냅니다. backward를 부르는 테스트마다 경고가 쌓여 pytest 요약에 7개로 모였습니다. `/ shifted`를 지우자 경고도 사라졌습니다.
-- **통과가 16 → 15로 줄어든 원인**: 이전 코드는 틀린 값을 냈지만 느슨한 검사(shape만 보는 검사 등) 하나를 우연히 통과했습니다.
-- 수정 후의 `N = (y_prob * exp) + shifted`도 올바른 gradient가 아니어서 값 검사 테스트 `test_backward_divides_by_batch_size`가 제대로 실패했습니다. 새 버그가 생긴 것이 아니라 가려져 있던 오답이 드러난 것입니다.
+- **통과가 16 → 15로 줄어든 원인**: 줄어든 하나는 `test_backward_divides_by_batch_size`입니다. 이 테스트는 입력을 모두 0으로 넣고 "큰 배치 값 = 작은 배치 값 ÷ 4"인지 비교합니다.
+- 이전 코드는 `shifted`가 전부 0이 되어 양쪽 모두 `inf`를 냈고, **`inf == inf`가 참으로 판정되어 우연히 통과**했습니다.
+- `/ shifted`를 지우자 `inf`가 사라지면서 실제 값이 비교되었고, 기대 -0.5에 실제 -2.0이 나와 실패했습니다. 새 버그가 생긴 것이 아니라 가려져 있던 오답이 드러난 것입니다.
+- *(2026-11-30, 두 커밋을 다시 실행해 확인: 94c06b8 → 16 passed · 7 warnings, cb368f2 → 15 passed)*
 - 마지막으로 정답 속성 이름이 `self.y_true`인 것을 확인하고 Softmax backward 5개가 모두 통과했습니다(36개 중 **18 passed**).
 
 ### 내 예측이 틀렸던 순간
@@ -167,11 +169,11 @@ MNIST 데이터는 처음 실행할 때 `data/mnist.npz`로 자동으로 내려�
 > [!NOTE]
 > ## 8. 내 실수 패턴 돌아보기
 
-| 패턴 | 해당 오답 | 다음에 지킬 규칙 |
-| --- | --- | --- |
-| **① shape 맞추기를 코드로 만드는 일로 착각** | #7 | shape는 종이에서 맞추고, 코드는 `@`, `.T`, `.sum`만 쓴다 |
-| **② forward가 저장한 값을 확인하지 않음** | #5 | backward 전에 forward의 `self.` 목록부터 읽는다 |
-| **③ 공식의 적용 범위·호출 대상을 잘못 옮김** | #1, #2, #4 | "누가 / 무엇을 / 인자"를 먼저 적는다 |
+| 패턴                             | 해당 오답      | 다음에 지킬 규칙                                  |
+| ------------------------------ | ---------- | ------------------------------------------ |
+| **① shape 맞추기를 코드로 만드는 일로 착각** | #7         | shape는 종이에서 맞추고, 코드는 `@`, `.T`, `.sum`만 쓴다 |
+| **② forward가 저장한 값을 확인하지 않음**  | #5         | backward 전에 forward의 `self.` 목록부터 읽는다      |
+| **③ 공식의 적용 범위·호출 대상을 잘못 옮김**   | #1, #2, #4 | "누가 / 무엇을 / 인자"를 먼저 적는다                    |
 
 ![내 실수 패턴: 패턴 → 실제 오답 코드 → 다음 규칙](images/mistake_patterns.svg)
 
@@ -191,7 +193,7 @@ MNIST 데이터는 처음 실행할 때 `data/mnist.npz`로 자동으로 내려�
 ---
 
 > [!NOTE]
-> ## 10. PyTorch · LLM으로 이어지는 관점
+> ## 10. PyTorch로 이어지는 관점
 
 | 직접 구현한 것 | PyTorch | 연결 |
 | --- | --- | --- |
@@ -200,9 +202,7 @@ MNIST 데이터는 처음 실행할 때 `data/mnist.npz`로 자동으로 내려�
 | `optimizer.update(model.params, model.grads)` | `optimizer.step()` | 제자리 갱신 |
 | `model.predict(x)` | `model.eval()` + `torch.no_grad()` | 중간값을 저장하지 않아 메모리 절약 |
 
-- `Affine → ReLU → Affine`은 트랜스포머 블록의 Feed-Forward Network(FFN)와 같은 모양이고, Softmax + Cross Entropy는 LLM의 다음 토큰 예측 손실과 같은 구조입니다.
-
-![직접 구현 → PyTorch 대응, 그리고 LLM에서 쓰이는 같은 구조](images/pytorch_mapping.svg)
+![직접 구현 → PyTorch 대응](images/pytorch_mapping.svg)
 
 ---
 
