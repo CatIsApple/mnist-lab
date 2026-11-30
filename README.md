@@ -212,7 +212,17 @@ MNIST 데이터는 처음 실행할 때 `data/mnist.npz`로 자동으로 내려�
 AI는 **수식·shape 설명, NumPy API 확인, 내 코드의 에러 메시지 해석**에만 썼고, 받은 설명은 단위 테스트나 `print()`로 다시 확인했습니다.
 
 ```text
-TODO 작성 → 테스트 실패 → AI에게 이해 못한 개념이나 방향성 요청 → 내 코드로 수정 → pytest 재실행 → LEARNING_LOG 기록
+TODO 작성
+   ↓
+테스트 실패
+   ↓
+AI에게 이해 못한 개념이나 방향성 요청
+   ↓
+내 코드로 수정
+   ↓
+pytest 재실행
+   ↓
+LEARNING_LOG 기록
 ```
 
 | 날짜 | AI에게 받은 것 | 검증 방법 |
