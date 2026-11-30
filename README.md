@@ -135,33 +135,9 @@ MNIST 데이터는 처음 실행할 때 `data/mnist.npz`로 자동으로 내려�
 
 **#1을 그렇게 쓴 이유**: docstring의 "정답 클래스 위치에서 1을 뺍니다"에서 "1을 뺀다"만 보고, 가장 짧게 풀려고 배열 전체에서 뺐습니다. "정답 클래스 위치"라는 적용 범위를 놓친 것입니다. 정답 칸만 1을 빼야 확률 합 1에서 1을 뺀 행 합이 0이 됩니다. 전체 10칸에서 빼면 1 − 10 = **−9**가 됩니다.
 
-**Softmax backward 코드 변화** (`git show <커밋>:src/losses.py`에서 꺼낸 원본)
+**Softmax backward 코드 변화** (`git show <커밋>:src/losses.py`에서 꺼낸 원본, 분홍 = 문제가 된 줄)
 
-```python
-# ① 94c06b8 "dav2 진행중" (11-27 20:58) → 경고 7개, 16/36 passed
-copy_prob = self.y_prob.copy()
-shifted = copy_prob - copy_prob.max(axis = 1, keepdims = True)   # forward를 다시 계산
-exp = np.exp(shifted)
-y_prob = exp / exp.sum(axis = 1, keepdims = True)
-dx = (y_prob / shifted) -1                                        # #2: 0으로 나누기, #1: 전체 칸에서 1 빼기
-
-# ② cb368f2 "위험 요소 7제거 하지만 패스 -1" (11-27 22:52) → 경고 0개, 15/36 passed
-N = (y_prob * exp) + shifted                                      # #4: 배치 크기가 아닌 배열
-dx = (y_prob - exp) / N
-
-# ③ 현재 → Softmax backward 5개 통과
-dx = self.y_prob.copy()               # 1) forward가 저장한 확률을 복사 (softmax 재계산 없음)
-N = dx.shape[0]                       # 3) 배치 크기 = 행 수
-dx[np.arange(N), self.y_true] -= 1    # 2) 정답 칸에서만 1 빼기
-return dx / N                         # 3) 배치 크기로 나누기
-```
-
-| | ① | ② | ③ 현재 |
-| --- | --- | --- | --- |
-| softmax 재계산 | 함 | 함 | 안 함 (`self.y_prob` 사용) |
-| 1 빼는 곳 | 전체 칸 | 빼지 않음 | 정답 칸만 |
-| 나누는 값 | `shifted` (0 포함) | 배열 `N` | 배치 크기 `dx.shape[0]` |
-| 경고 | 7개 | 0개 | 0개 |
+![Softmax backward 코드 변화: ① 94c06b8 → ② cb368f2 → ③ 현재](images/softmax_backward_코드변화.svg)
 
 8번 표에서는 #1, #2, #4를 패턴 ③(공식의 적용 범위)으로 묶었지만, ①과 ②에는 패턴 ②(forward가 저장한 값을 확인하지 않음)도 겹칩니다. `self.y_prob`가 이미 확률이라는 것을 확인했다면 backward에 `shifted`와 `exp`가 들어올 이유가 없었습니다.
 
