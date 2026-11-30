@@ -9,7 +9,8 @@
 > [!NOTE]
 > ## 1. 무엇을 만들었나
 
-28×28(=784) 손글씨 이미지를 0~9로 분류하는 2층 신경망입니다. 직접 구현한 곳은 8곳(`Affine`·`ReLU`·`SoftmaxWithLoss`의 forward와 backward, `SGD.update`, `train()`의 4단계 연결)이고 나머지는 제공 코드입니다.
+28×28(=784) 손글씨 이미지를 0~9로 분류하는 2층 신경망입니다. 
+직접 구현한 곳은 8곳(`Affine`·`ReLU`·`SoftmaxWithLoss`의 forward와 backward, `SGD.update`, `train()`의 4단계 연결)이고 나머지는 제공 코드입니다.
 
 **방식**: TODO 작성 → `pytest` 실패 확인 → 에러 메시지로 가설 → 수정 → 재실행. 미니배치마다 아래 네 단계를 순서대로 반복합니다.
 
@@ -140,13 +141,16 @@ MNIST 데이터는 처음 실행할 때 `data/mnist.npz`로 자동으로 내려�
 
 ### 7-1. 경고 7개는 어디서 나왔고, 왜 통과가 하나 줄었나
 
-- **경고 7개의 원인**: `shifted = logits - max`라서 각 행의 최댓값 자리는 항상 0입니다. 그래서 `y_prob / shifted`는 행마다 0으로 나누기가 되고, NumPy가 `RuntimeWarning: divide by zero`를 냅니다. backward를 부르는 테스트마다 경고가 쌓여 pytest 요약에 7개로 모였습니다. `/ shifted`를 지우자 경고도 사라졌습니다.
-- **통과가 16 → 15로 줄어든 원인**: 이전 코드는 틀린 값을 냈지만 느슨한 검사(shape만 보는 검사 등) 하나를 우연히 통과했습니다. 수정 후의 `N = (y_prob * exp) + shifted`도 올바른 gradient가 아니어서 값 검사 테스트 `test_backward_divides_by_batch_size`가 제대로 실패했습니다. 새 버그가 생긴 것이 아니라 가려져 있던 오답이 드러난 것입니다.
+- **경고 7개의 원인**: `shifted = logits - max`라서 각 행의 최댓값 자리는 항상 0입니다.
+- 그래서 `y_prob / shifted`는 행마다 0으로 나누기가 되고, NumPy가 `RuntimeWarning: divide by zero`를 냅니다. backward를 부르는 테스트마다 경고가 쌓여 pytest 요약에 7개로 모였습니다. `/ shifted`를 지우자 경고도 사라졌습니다.
+- **통과가 16 → 15로 줄어든 원인**: 이전 코드는 틀린 값을 냈지만 느슨한 검사(shape만 보는 검사 등) 하나를 우연히 통과했습니다.
+- 수정 후의 `N = (y_prob * exp) + shifted`도 올바른 gradient가 아니어서 값 검사 테스트 `test_backward_divides_by_batch_size`가 제대로 실패했습니다. 새 버그가 생긴 것이 아니라 가려져 있던 오답이 드러난 것입니다.
 - 마지막으로 정답 속성 이름이 `self.y_true`인 것을 확인하고 Softmax backward 5개가 모두 통과했습니다(36개 중 **18 passed**).
 
 ### 내 예측이 틀렸던 순간
 
-4차 기록에 "smoke 테스트는 레이어 backward만 고치면 통과한다"고 적었는데, 7차 실행에서 `NotImplementedError: train()의 TODO 1~4를 구현하세요.`가 나왔습니다. 경고 7개도 처음에는 원인을 짐작만 했고, 코드를 지운 뒤 경고가 사라진 것으로 확인했습니다. **추정과 관측을 구분해서 적어야 한다**는 것을 이때 배웠습니다.
+4차 기록에 "smoke 테스트는 레이어 backward만 고치면 통과한다"고 적었는데, 7차 실행에서 `NotImplementedError: train()의 TODO 1~4를 구현하세요.`가 나왔습니다. 
+경고 7개도 처음에는 원인을 짐작만 했고, 코드를 지운 뒤 경고가 사라진 것으로 확인했습니다. **추정과 관측을 구분해서 적어야 한다**는 것을 이때 배웠습니다.
 
 ---
 
