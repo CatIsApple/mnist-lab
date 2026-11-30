@@ -72,16 +72,17 @@ loss
 
 ## 4. MNIST 실행 관찰
 
-| 항목 | 값 |
-| --- | --- |
-| hidden size |  |
-| optimizer / learning rate |  |
-| epochs / batch size |  |
-| 파라미터 수 |  |
-| 첫 epoch loss |  |
-| 마지막 epoch loss |  |
-| 관찰한 정확도 |  |
-| 실행 시간 |  |
+| 항목                        | 값         |
+| ------------------------- | --------- |
+| hidden size               | 128       |
+| optimizer / learning rate | SGD / 0.1 |
+| epochs / batch size       | 10/128    |
+| 파라미터 수                    | 101770    |
+| 첫 epoch loss              | 0.4561    |
+| 마지막 epoch loss            | 0.0903    |
+| 관찰한 정확도                   | 97.05     |
+| 실행 시간                     | 6.5       |
+
 
 정확도는 실행 상태를 관찰하기 위한 값이며 제출 통과 기준이 아닙니다. 학습 전후 예측이 어떻게 달라졌는지 한두 문장으로 적으세요.
 
