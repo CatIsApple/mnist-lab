@@ -130,7 +130,6 @@ MNIST 데이터는 처음 실행할 때 `data/mnist.npz`로 자동으로 내려�
 |   1 | Softmax backward | `-= 1`을 배열 **전체**에 적용             | 행 합이 0이 아니라 **-9**                                                | `dx[np.arange(N), self.y_true] -= 1`          |
 |   2 | Softmax backward | `/ shifted`로 나눔                   | `divide by zero` 경고 7개                                            | 나눗셈 제거 (공식에 없음)                               |
 |   4 | Softmax backward | `N = (y_prob * exp) + shifted`    | **16 → 15 passed** / 36 (경고 7 → 0, 새 실패: 실제 -2.0, 기대 -0.5)                             | 배치 크기(행 개수)로 나눔                               |
-|   5 | ReLU backward    | 없는 `self.dx` 사용                   | `AttributeError: 'ReLU' object has no attribute 'dx'`             | `dx = dout.copy()`, `dx[self.mask] = 0`       |
 |   7 | Affine backward  | `np.shape(self.x, do)`를 계산 함수로 호출 | `TypeError: shape() takes 1 positional argument but 2 were given` | `@`, `.T`, `.sum(axis=0)`로 계산                 |
 
 **#1을 그렇게 쓴 이유**: docstring의 "정답 클래스 위치에서 1을 뺍니다"에서 "1을 뺀다"만 보고, 가장 짧게 풀려고 배열 전체에서 뺐습니다. "정답 클래스 위치"라는 적용 범위를 놓친 것입니다. 정답 칸만 1을 빼야 확률 합 1에서 1을 뺀 행 합이 0이 됩니다. 전체 10칸에서 빼면 1 − 10 = **−9**가 됩니다.
@@ -139,7 +138,7 @@ MNIST 데이터는 처음 실행할 때 `data/mnist.npz`로 자동으로 내려�
 
 ![Softmax backward 코드 변화: ① 94c06b8 → ② cb368f2 → ③ 현재](images/softmax_backward_코드변화.svg)
 
-8번 표에서는 #1, #2, #4를 패턴 ③(공식의 적용 범위)으로 묶었지만, ①과 ②에는 패턴 ②(forward가 저장한 값을 확인하지 않음)도 겹칩니다. `self.y_prob`가 이미 확률이라는 것을 확인했다면 backward에 `shifted`와 `exp`가 들어올 이유가 없었습니다.
+`self.y_prob`가 이미 확률이라는 것을 확인했다면 backward에 `shifted`와 `exp`가 들어올 이유가 없었습니다.
 
 **Softmax backward `dx` 출력 변화** (같은 입력을 커밋별 코드로 다시 실행: 시도 1 = #2, 시도 2 = #4)
 
@@ -172,8 +171,7 @@ MNIST 데이터는 처음 실행할 때 `data/mnist.npz`로 자동으로 내려�
 | 패턴                             | 해당 오답      | 다음에 지킬 규칙                                  |
 | ------------------------------ | ---------- | ------------------------------------------ |
 | **① shape 맞추기를 코드로 만드는 일로 착각** | #7         | shape는 종이에서 맞추고, 코드는 `@`, `.T`, `.sum`만 쓴다 |
-| **② forward가 저장한 값을 확인하지 않음**  | #5         | backward 전에 forward의 `self.` 목록부터 읽는다      |
-| **③ 공식의 적용 범위·호출 대상을 잘못 옮김**   | #1, #2, #4 | "누가 / 무엇을 / 인자"를 먼저 적는다                    |
+| **② 공식의 적용 범위·호출 대상을 잘못 옮김**   | #1, #2, #4 | "누가 / 무엇을 / 인자"를 먼저 적는다                    |
 
 ![내 실수 패턴: 패턴 → 실제 오답 코드 → 다음 규칙](images/mistake_patterns.svg)
 
