@@ -50,6 +50,24 @@ class SoftmaxWithLoss:
         검증: 모든 logits가 0이면 확률이 모두 1/10이므로 손실은 ln(10) = 2.3026 이 됩니다.
         """
         # TODO: 위 1~4 순서대로 구현하세요.
+        logits_float = np.zeros_like(logits, dtype = float) #logits의 shape를 가진 0으로 채워진 실수형 배열
+        for i in range(logits_float.shape[0]):
+            a = logits[i]
+            aa = a - np.max(a) #Max값 빼기
+            exp_a = np.exp(aa) #exp씌우기
+            sum_exp_a = np.sum(exp_a)
+            # logits의 i행이 정수형 배열이라면 저장시 정수로 바뀔 위험성이 있음
+            # 이때 1미만의 숫자들이 0이 됨.
+            #그러므로 실수형 배열에 넘기도록 해야함.
+            logits_float[i] = exp_a / sum_exp_a
+
+        self.y_prob = logits_float
+        self.y_true = y_true
+
+        batch_size = logits_float.shape[0] #정렬이 되어서 들어옴.(행은 이미지 열은 각 숫자에 대한 확률)
+        y_prob = np.clip(logits_float, 1e-7, 1.0) #최소, 최댓값 맞추기
+        return -np.sum(np.log(y_prob[np.arange(batch_size), y_true]))/batch_size #숫자레이블로 정답을 줌.
+
         raise NotImplementedError("SoftmaxWithLoss.forward를 구현하세요.")
 
     def backward(self):
