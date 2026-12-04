@@ -90,7 +90,38 @@ class TransformerBlock(nn.Module):
         각 경로에 들어가기 직전의 x를 shortcut으로 보관했다가 마지막에 더합니다.
         shortcut을 빼도 shape 테스트는 통과하지만 residual 테스트에서 잡힙니다.
         """
-        # self.att , self.ff , self.norm1 , self.norm2. , self.drop=shortcut , x
+        # ── 보기 (남은 빈칸 6개용. 빈칸 ____ 하나에 기호 하나. 3개 중 1개만 쓴다) ──
+        #   +=      =      -=
+        #
+        # [+= 와 = 의 차이, 숫자로 따라가기]
+        #   가짜 층: norm1은 "2배", att는 "3 더하기", drop_shortcut은 "그대로". 처음 x = 1
+        #   docstring이 원하는 흐름 (앞 층의 결과가 다음 층의 입력이 된다):
+        #       x: 1 → 2 → 5 → 5,  끝에서 보관한 1을 더해 6
+        #   층마다 += 를 쓰면 (층 결과를 x에 더해서 쌓는다):
+        #       x: 1 → 1+2=3 → 3+6=9 → 9+9=18,  끝에서 x + shortcut = 36
+        #   36인 이유: 텐서의 += 는 새 텐서를 만들지 않고, x가 가리키는 텐서의 값을 그 자리에서 고친다.
+        #   shortcut = x 는 복사가 아니라 같은 텐서에 이름을 하나 더 붙인 것이라, shortcut도 18이 되어 18+18이 된다.
+        #   호출한 쪽이 넘긴 입력도 같은 텐서라, 호출이 끝나면 1이 18로 바뀌어 있다.
+        #   (위 숫자는 이 가짜 층으로 실제 돌려서 나온 값이다)
+        #
+        # 그래서 생기는 일 (+= 로 채운 이 블록을 실제 돌린 결과):
+        #   같은 x로 블록을 두 번 부르면 결과가 다르다. 첫 번째 호출이 x를 바꿔 놓기 때문이다.
+        #   requires_grad=True인 입력을 넣으면 RuntimeError: a leaf Variable that requires grad is being used in an in-place operation.
+
+        # 1. attention 경로: norm1 -> att -> drop_shortcut, 끝에서 보관한 값을 한 번 더한다
+        shortcut = x
+        x = self.norm1(x); x = self.att(x); x = self.drop_shortcut(x)
+        x = x + shortcut
+
+        # 2. FFN 경로: 1의 결과를 다시 보관하고 norm2 -> ff -> drop_shortcut을 지난다
+        shortcut = x
+        x = self.norm2(x); x = self.ff(x); x = self.drop_shortcut(x)
+        x = x + shortcut
+
+        # 확인: .venv\Scripts\python.exe -m pytest tests\test_model.py -k TransformerBlock → 5 passed
+        #   (model_demo의 "출력 != 입력: True"는 += 로 채워도 True가 나와서 이 문제를 못 잡는다)
+        return x
+
 
 
 class GPTModel(nn.Module):
