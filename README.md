@@ -43,7 +43,9 @@ Day 1은 코드 없이 LLM과 GPT의 기본 개념을 공부하는 날입니다.
 
 ### Colab
 
-모델 학습에는 GPU 런타임을 권장합니다. `gpt-lab.ipynb`를 Colab에서 열고 **런타임 -> 런타임 유형 변경**에서 GPU를 선택한 뒤 맨 위 환경설정 셀을 실행하면 저장소 URL과 GitHub token을 묻습니다. 저장소 URL은 `https://github.com/USERNAME/gpt-lab-v2`처럼 입력하고, 공개 저장소라면 token 입력란에서 Enter를 누릅니다.
+1. [팀 브랜치 노트북을 Colab에서 열고](https://colab.research.google.com/github/CatIsApple/mnist-lab/blob/CatIsApple-LLM/gpt-lab.ipynb) 런타임에 연결합니다. 환경설정과 Day 1은 CPU로 실행할 수 있습니다. 이후 모델 학습에는 **런타임 → 런타임 유형 변경**에서 GPU를 선택할 수 있습니다.
+2. **0. 환경설정**의 코드 셀 4개를 위에서부터 차례로 실행합니다. 첫 셀이 공개 저장소의 `CatIsApple-LLM` 브랜치를 받고, 다음 세 셀이 모듈을 불러오고 데이터를 준비한 뒤 실행 도우미를 정의합니다.
+3. Day 1의 `selfcheck(1)`을 실행합니다. 새 런타임에 연결하거나 세션을 다시 시작할 때마다 환경설정 셀 4개부터 다시 실행합니다.
 
 ### 데이터
 
