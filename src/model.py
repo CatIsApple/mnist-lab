@@ -90,7 +90,7 @@ class TransformerBlock(nn.Module):
         각 경로에 들어가기 직전의 x를 shortcut으로 보관했다가 마지막에 더합니다.
         shortcut을 빼도 shape 테스트는 통과하지만 residual 테스트에서 잡힙니다.
         """
-        
+        # self.att , self.ff , self.norm1 , self.norm2. , self.drop=shortcut , x
 
 
 class GPTModel(nn.Module):
