@@ -127,7 +127,7 @@ class BPETokenizer:
                 break
 
 
-            token = self.id_to_token[best_pair[0]] + self.id_to_token[best_pair[1]]
+            token = self.id_to_token[best_pair[0]] + self.id_to_token[best_pair[1]] #바이트쌍으로 만듬
             self.id_to_token[len(self.id_to_token)] = token
             self.token_to_id[token] = len(self.id_to_token) -1
             self.merges.append(best_pair)
