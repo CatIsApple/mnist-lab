@@ -40,14 +40,10 @@ def calc_loss_batch(input_batch, target_batch, model, device):
              vocab_size=200이면 ln(200) ≈ 5.3. 크게 다르면 펼치는 순서를 의심하세요.
     """
     input_batch, target_batch = input_batch.to(device), target_batch.to(device)
-    logits = model(input_batch)                                          # 맞음 -> (B, T, V)
-    # 형태③: 크기 세 개를 B, T, V 로 받는다. 칸1: 크기를 꺼낼 텐서(바로 윗줄 결과)  칸2: model.py:130 과 같은 속성
-    B, T, V = ____.____
-    # B*T, V 는 맞음. 빈칸 두 개: 모양을 바꾸는 메서드 (후보 .sum / .transpose / .view)   점수 (B*T, V), 정답 (B*T,)
-    # (참고: 이 파일은 F 를 import 하지 않아서 docstring 의 F.cross_entropy 대신 전체 이름을 쓴다)
-    loss = torch.nn.functional.cross_entropy(logits.____(B*T, V), target_batch.____(B*T))
-    # 받는 쪽(calc_loss_loader 의 loss.item() 줄)이 결과에 .item() 을 부른다 -> 숫자 하나짜리를 돌려줘야 한다
-    return ____
+    logits = model(input_batch)
+    B, T, V= logits.shape
+    loss = torch.nn.functional.cross_entropy(logits.view(B*T, V), target_batch.view(B*T, ))
+    return loss
 
 
 def calc_loss_loader(data_loader, model, device, num_batches=None):
