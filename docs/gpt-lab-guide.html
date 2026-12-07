@@ -7,20 +7,27 @@
 <style>
 :root{--ink:#1d2330;--sub:#5a6272;--line:#d9dde5;--bg:#f7f8fa;--in:#2f6fd6;--lim:#c56a12;--obs:#2e9d5b;--out:#c2417f;--slf:#4b4f9e;--h0:#0f8a8a;--h1:#8a3fb8}
 body{margin:0;font:16px/1.7 "Pretendard","Malgun Gothic",system-ui,sans-serif;color:var(--ink)}
-main{max-width:860px;margin:0 auto;padding:28px 20px 64px}
+main{max-width:900px;margin:0 auto;padding:28px 20px 64px}
 h1{font-size:26px;margin:0 0 4px}
-h2{font-size:20px;margin:36px 0 10px;padding-top:10px;border-top:2px solid var(--ink)}
+h2{font-size:20px;margin:40px 0 10px;padding-top:10px;border-top:2px solid var(--ink)}
+h3{font-size:17px;margin:22px 0 6px}
 .lead{color:var(--sub);margin:0 0 12px}
 code{font:14px Consolas,monospace;background:var(--bg);padding:1px 4px;border-radius:3px}
 table{border-collapse:collapse;width:100%;font-size:14px;margin:8px 0}
 th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
 th{background:var(--bg)}
-.t{border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin:10px 0}
+.t{border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin:12px 0}
 .t b.n{display:inline-block;background:var(--ink);color:#fff;font-size:12px;border-radius:4px;padding:0 7px;margin-right:6px}
+.t b.n.p{background:#fff;color:var(--ink);border:1px solid var(--ink)}
 .t p{margin:4px 0}
 .ex{border-left:4px solid var(--obs);background:#eef8f2;padding:4px 10px;font:14px/1.7 Consolas,monospace;white-space:pre-wrap;margin:4px 0}
 .edge{font-size:14px;color:var(--sub)}
 .src{font-size:12px;color:var(--sub)}
+/* 카드 칸: 왜 · 받음 · 단계 · 돌려줌 · 쓰는 곳 · 빠지면 */
+dl.k{display:grid;grid-template-columns:58px 1fr;gap:3px 10px;margin:8px 0 2px;font-size:15px}
+dl.k dt{color:var(--sub);font-size:13px;font-weight:700;padding-top:2px}
+dl.k dd{margin:0}
+dl.k ol{margin:0;padding-left:20px}
 /* 색 표시: 같은 색 = 같은 대상 */
 .vi,.vk,.vs,.vo,.h0,.h1{font-family:Consolas,monospace;font-size:14px;border-radius:3px;padding:0 4px;white-space:nowrap}
 .vi{color:var(--in);background:#e8f0fc}
@@ -29,7 +36,12 @@ th{background:var(--bg)}
 .vo{color:var(--out);background:#fbe9f1}
 .h0{color:var(--h0);background:#e3f4f4}
 .h1{color:var(--h1);background:#f3e9f9}
+.must{font-family:Consolas,monospace;font-size:13.5px;border:2px solid var(--ink);border-radius:3px;padding:0 4px;font-weight:700;white-space:nowrap}
+.imp{font-family:Consolas,monospace;font-size:13.5px;border:1px dashed #8a90a0;color:var(--sub);border-radius:3px;padding:0 4px;white-space:nowrap}
+a.f{font-family:Consolas,monospace;font-size:14px;color:var(--ink);text-decoration:underline dotted;text-underline-offset:3px}
 .legend{display:flex;flex-wrap:wrap;gap:10px 16px;font-size:14px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:0 0 8px}
+.toc{font-size:14px;columns:2;margin:6px 0}
+.toc a{color:var(--ink)}
 /* 칸 그림 */
 .pv{margin:6px 0;font:14px Consolas,monospace}
 .pv .row{display:flex;align-items:center;gap:4px;margin:3px 0;flex-wrap:wrap}
@@ -43,43 +55,137 @@ th{background:var(--bg)}
 .pv .sp{width:14px}
 .pv .lb{margin-left:10px;color:var(--ink)}
 .pv .hd{color:var(--sub);font-size:12px;margin:6px 0 2px}
+/* 전체 지도 */
+.map .row{display:grid;grid-template-columns:150px 1fr;gap:10px;align-items:start;border-left:3px solid var(--line);padding:4px 0 4px 10px;margin:0}
+.map .row:nth-child(odd){background:var(--bg)}
+.map .st{font-size:13px;font-weight:700;color:var(--sub)}
+.map .go{font-size:15px}
+.br{display:block;font-size:13.5px;color:#a3342b;margin-top:2px}
+.br::before{content:"↳ 예외 "}
 </style>
 </head>
 <body>
 <main>
 <h1>gpt-lab 한 장 해설</h1>
-<p class="lead">글자 <code>"abab"</code>가 숫자 하나(loss)가 되기까지 TODO 14개가 어디서 일하는지 본다. 정답 코드는 없다. 근거는 <code>src/</code> 제공 코드와 docstring이다.</p>
+<p class="lead"><code>src/</code> 9개 파일의 함수 62개가 왜 있는지, 무엇을 어디서 받아 어디로 돌려주는지 적는다. 정답 코드는 없다. 위치는 줄 번호 대신 <code>파일 · 함수 이름</code>으로 쓴다. TODO를 채우면 줄 번호가 바뀌기 때문이다.</p>
 <div class="legend">
 <span><span class="vi">입력</span> 함수에 들어오는 인자</span>
 <span><span class="vk">상수</span> 설정값·고정 숫자</span>
-<span><span class="vs">self.부품</span> 코드에서 읽거나 채우는 속성</span>
+<span><span class="vs">self.부품</span> 객체가 들고 있는 속성</span>
 <span><span class="vo">결과</span> 돌려주는 값</span>
+<span><span class="must">굵은 테두리</span> 빠지면 고장 나는 작은 단계</span>
+<span><span class="imp">점선</span> PyTorch가 대신 부르는 호출 (소스 검색으로는 안 보임)</span>
+<span><span class="br" style="display:inline">빨간 줄</span> 정상 흐름에서 갈라지는 경로와 그때 보이는 결과</span>
 </div>
-<p class="src">글과 예시에서 같은 색이면 같은 대상이다. 카드 위쪽 함수 줄의 색이 아래 설명과 예시까지 그대로 이어진다.</p>
+<p class="src">카드 머리표: <b>TODO n</b> = 직접 채우는 함수, <b>제공</b> = 이미 들어 있는 함수. 카드 칸: <b>왜</b>(없으면 생기는 문제) · <b>받음</b>(인자와 그 인자를 넘기는 곳) · <b>단계</b> · <b>돌려줌</b> · <b>쓰는 곳</b>(돌려준 값을 받는 곳) · <b>빠지면</b>. 밑줄 점선 이름을 누르면 그 함수 카드로 간다.</p>
+<div class="toc">
+<a href="#s-map">1. 전체 흐름: 노트북이 부르는 순서</a><br>
+<a href="#s-rule">2. 끝까지 쓰는 규칙</a><br>
+<a href="#s-bpe">3. bpe.py 토큰화</a><br>
+<a href="#s-configs">4. configs.py 설정</a><br>
+<a href="#s-dataset">5. dataset.py 학습 샘플</a><br>
+<a href="#s-attn">6. attention_practice.py · attention.py</a><br>
+<a href="#s-model">7. model.py 모델</a><br>
+<a href="#s-train">8. train.py 사전 학습</a><br>
+<a href="#s-finetune">9. finetune.py 분류 미세 조정</a><br>
+<a href="#s-utils">10. utils.py 보조</a><br>
+<a href="#s-done">11. 다 채우면</a><br>
+<a href="#s-src">12. 근거</a>
+</div>
 
-<h2>1. 먼저 결과: "abab"가 지나가는 길</h2>
+<h2 id="s-map">1. 전체 흐름: 노트북이 부르는 순서</h2>
+<p><code>src/</code> 함수를 맨 위에서 부르는 곳은 <code>gpt-lab.ipynb</code>(코드 셀 44개)다. 셀 순서대로 따라가면 아래처럼 이어진다. 화살표는 소스와 노트북에서 호출을 확인한 것만 그렸다. 노트북 위치는 <code>Day 번호 · 셀 첫 줄 주석</code>으로 쓴다.</p>
+<div class="map">
+<div class="row"><span class="st">환경설정</span><span class="go">src 폴더를 import 경로에 넣음 → <a class="f" href="#utils-set_seed">set_seed</a>(<span class="vk">42</span>) → <a class="f" href="#utils-get_device">get_device</a>() → <span class="vo">DEVICE</span>. 이 값은 뒤의 모든 <code>.to(DEVICE)</code>와 <span class="vi">device</span> 인자로 간다.</span></div>
+<div class="row"><span class="st">데이터 준비</span><span class="go"><code>data/nsmc_lm_train.txt</code>가 없으면 <code>download_data.main()</code>(src 밖)이 NSMC 원본을 받아 파일 5개를 만든다 → 글 파일을 읽어 문자열 <span class="vo">corpus</span>, <span class="vo">val_corpus</span></span></div>
+<div class="row"><span class="st">Day 2 토큰화</span><span class="go"><a class="f" href="#bpe-BPETokenizer-init">BPETokenizer</a>(<span class="vk">vocab_size</span>) → <a class="f" href="#bpe-BPETokenizer-train">train</a>(corpus) [안에서 <a class="f" href="#bpe-get_pair_counts">get_pair_counts</a> ↔ <a class="f" href="#bpe-merge_pair">merge_pair</a> 반복] → <a class="f" href="#bpe-BPETokenizer-encode">encode</a> / <a class="f" href="#bpe-BPETokenizer-decode">decode</a> 왕복 확인</span></div>
+<div class="row"><span class="st">Day 3 샘플</span><span class="go"><a class="f" href="#dataset-create_dataloader_v1">create_dataloader_v1</a>(corpus, tokenizer) → <a class="f" href="#dataset-GPTDatasetV1-init">GPTDatasetV1</a> [encode → 창 자르기] → DataLoader <span class="imp">__len__ · __getitem__ → (B, T)로 쌓기</span> → <span class="vo">(input, target)</span></span></div>
+<div class="row"><span class="st">Day 4~6 부품</span><span class="go"><a class="f" href="#attnp-scaled_dot_product_attention">scaled_dot_product_attention</a>, <a class="f" href="#attn-MultiHeadAttention-init">MultiHeadAttention</a>, <a class="f" href="#model-LayerNorm-init">LayerNorm</a>, <a class="f" href="#model-FeedForward-init">FeedForward</a>, <a class="f" href="#model-TransformerBlock-init">TransformerBlock</a>을 하나씩 만들어 출력 확인<span class="br">MultiHeadAttention에 d_out이 num_heads로 나누어떨어지지 않는 값을 주면 AssertionError로 셀이 멈춘다</span></span></div>
+<div class="row"><span class="st">Day 7 모델</span><span class="go"><a class="f" href="#model-GPTModel-init">GPTModel</a>(SMOKE_CONFIG) [TransformerBlock × <span class="vk">n_layers</span> → MultiHeadAttention, FeedForward(GELU), LayerNorm] → <a class="f" href="#utils-shape_trace">shape_trace</a>, <a class="f" href="#utils-model_summary">model_summary</a></span></div>
+<div class="row"><span class="st">Day 7 검증 1·2</span><span class="go"><a class="f" href="#train-calc_loss_batch">calc_loss_batch</a>를 직접 부름: 학습 전 loss ≈ ln <span class="vk">V</span>, 작은 배치 하나를 200번 고치면 loss가 줄어드는지</span></div>
+<div class="row"><span class="st">Day 7 검증 3</span><span class="go"><a class="f" href="#configs-assert_vocab_match">assert_vocab_match</a> → create_dataloader_v1 ×2 (train·val) → GPTModel → AdamW → <a class="f" href="#train-train_model_simple">train_model_simple</a> → <a class="f" href="#train-save_checkpoint">save_checkpoint</a> → <a class="f" href="#train-plot_losses">plot_losses</a><span class="br">config의 vocab_size와 토크나이저 어휘 수가 다르면 assert_vocab_match가 ValueError를 내고 데이터로더·모델을 만들기 전에 셀이 멈춘다</span></span></div>
+<div class="row"><span class="st">└ 학습 반복 안</span><span class="go">배치마다 calc_loss_batch <span class="imp">model(x) → GPTModel.forward</span> → backward → step. <span class="vk">eval_freq</span>마다 <a class="f" href="#train-evaluate_model">evaluate_model</a> → <a class="f" href="#train-calc_loss_loader">calc_loss_loader</a> → calc_loss_batch. epoch 끝 <a class="f" href="#train-generate_and_print_sample">generate_and_print_sample</a> → <a class="f" href="#train-text_to_token_ids">text_to_token_ids</a> → <a class="f" href="#model-generate_text_simple">generate_text_simple</a> → <a class="f" href="#train-token_ids_to_text">token_ids_to_text</a><span class="br">val loader에 배치가 하나도 없으면 calc_loss_loader가 nan을 돌려주고, 출력 줄에 Val loss nan이 찍힌다. 학습은 멈추지 않는다 (코드에서 도출, 미실행)</span></span></div>
+<div class="row"><span class="st">Day 7 검증 4</span><span class="go">text_to_token_ids('이 영화는') → generate_text_simple(<span class="vk">40</span>개) → token_ids_to_text</span></div>
+<div class="row"><span class="st">Day 8 분류</span><span class="go">GPTModel → <a class="f" href="#train-load_checkpoint">load_checkpoint</a>(<code>data/smoke_ckpt.pth</code>) → <a class="f" href="#finetune-load_sentiment_jsonl">load_sentiment_jsonl</a> → <a class="f" href="#finetune-NSMCDataset-init">NSMCDataset</a> → DataLoader → <a class="f" href="#finetune-prepare_for_classification">prepare_for_classification</a> → <a class="f" href="#finetune-train_classifier_simple">train_classifier_simple</a> → <a class="f" href="#finetune-classify_review">classify_review</a></span></div>
+<div class="row"><span class="st">└ 분류 반복 안</span><span class="go"><a class="f" href="#finetune-calc_loss_batch">calc_loss_batch</a>(finetune) → <a class="f" href="#finetune-last_token_logits">last_token_logits</a> <span class="imp">model(x)</span>. eval_freq마다 <a class="f" href="#finetune-evaluate_model">evaluate_model</a> → <a class="f" href="#finetune-calc_loss_loader">calc_loss_loader</a>. epoch 끝 <a class="f" href="#finetune-calc_accuracy_loader">calc_accuracy_loader</a> ×2</span></div>
+<div class="row"><span class="st">Light · Basic</span><span class="go">검증 3과 같은 순서를 LIGHT·BASIC 설정으로. 어휘는 <a class="f" href="#bpe-BPETokenizer-load">load</a>(<span class="vk">vocab_path</span>)로 불러오고, Basic은 파일이 없으면 train 뒤 <a class="f" href="#bpe-BPETokenizer-save">save</a>. train_model_simple에 <span class="vi">ckpt_path</span>를 넘겨 <code>data/light_ckpt.pth</code>, <code>data/basic_ckpt.pth</code>를 남긴다</span></div>
+<div class="row"><span class="st">마무리 · 심화</span><span class="go"><a class="f" href="#train-generate">generate</a>(temperature, top_k)로 고르는 방식을 바꿔 생성<span class="br">eos_id를 넘기고 배치 전체가 그 ID를 고르면 max_new_tokens 전에 멈춘다 (코드에서 도출, 미실행). 노트북은 eos_id를 넘기지 않아 이 경로를 쓰지 않는다</span></span></div>
+</div>
+
+<h3>숫자 하나로 따라가기: "abab"</h3>
 <p>크기는 <code>src/configs.py</code>의 SMOKE 설정(<span class="vk">V = 300</span>, <span class="vk">context_length = 32</span>, <span class="vk">C = 64</span>, <span class="vk">H = 4</span>, 블록 <span class="vk">2</span>개)이다.</p>
 <table>
-<tr><th>단계</th><th>들어감 → 나옴</th><th>TODO</th></tr>
-<tr><td>바이트 ID</td><td><span class="vi">"abab"</span> → <span class="vo">[101, 102, 101, 102]</span> (바이트값 + <span class="vk">4</span>)</td><td>제공</td></tr>
-<tr><td>쌍 세기</td><td>→ <span class="vo">{(101,102):2, (102,101):1}</span></td><td>1</td></tr>
-<tr><td>병합</td><td>(101,102) → 새 ID <span class="vk">260</span> = <code>b"ab"</code>, 목록 <span class="vo">[260, 260]</span></td><td>3 → 2</td></tr>
-<tr><td>학습 샘플</td><td>ID 목록 → <span class="vo">input</span>, 한 칸 민 <span class="vo">target</span></td><td>4</td></tr>
-<tr><td>모델 입구</td><td><span class="vi">(2, 4)</span> → (2, 4, <span class="vk">64</span>)</td><td>10</td></tr>
-<tr><td>블록 2개</td><td>(2, 4, <span class="vk">64</span>) → (2, 4, <span class="vk">64</span>)</td><td>9 (안에서 7 → 6 → 5, 7 → 8)</td></tr>
-<tr><td>점수</td><td>→ <span class="vo">logits (2, 4, 300)</span></td><td>10</td></tr>
-<tr><td>loss</td><td>→ <span class="vo">숫자 1개</span>, 학습 전 ln <span class="vk">300</span> = 5.704</td><td>12</td></tr>
+<tr><th>단계</th><th>들어감 → 나옴</th><th>함수</th></tr>
+<tr><td>바이트 ID</td><td><span class="vi">"abab"</span> → <span class="vo">[101, 102, 101, 102]</span> (바이트값 + <span class="vk">4</span>)</td><td>encode 첫 줄 (제공)</td></tr>
+<tr><td>쌍 세기</td><td>→ <span class="vo">{(101,102):2, (102,101):1}</span></td><td>TODO 1 get_pair_counts</td></tr>
+<tr><td>병합</td><td>(101,102) → 새 ID <span class="vk">260</span> = <code>b"ab"</code>, 목록 <span class="vo">[260, 260]</span></td><td>TODO 3 train → TODO 2 merge_pair</td></tr>
+<tr><td>학습 샘플</td><td>ID 목록 → <span class="vo">input</span>, 한 칸 민 <span class="vo">target</span></td><td>TODO 4 GPTDatasetV1</td></tr>
+<tr><td>모델 입구</td><td><span class="vi">(2, 4)</span> → (2, 4, <span class="vk">64</span>)</td><td>TODO 10 GPTModel.forward</td></tr>
+<tr><td>블록 2개</td><td>(2, 4, <span class="vk">64</span>) → (2, 4, <span class="vk">64</span>)</td><td>TODO 9 (안에서 7 → 6 → 5, 7 → 8)</td></tr>
+<tr><td>점수</td><td>→ <span class="vo">logits (2, 4, 300)</span></td><td>TODO 10</td></tr>
+<tr><td>loss</td><td>→ <span class="vo">숫자 1개</span>, 학습 전 ln <span class="vk">300</span> = 5.704</td><td>TODO 12 calc_loss_batch</td></tr>
 </table>
 <p>logits는 세 곳에서 쓰인다. loss(TODO 12), 다음 토큰 생성(TODO 11), 출력층을 2칸으로 바꾼 리뷰 분류(TODO 13·14).</p>
-<p class="src">바이트 ID·쌍 개수·5.704는 2026-12-04 직접 계산 기록, 나머지 shape는 docstring에서 도출(미실행).</p>
+<p class="src">바이트 ID·쌍 개수·5.704는 2026-12-04 직접 계산 기록, 나머지 shape는 docstring에서 도출.</p>
 
-<h2>2. 끝까지 쓰는 규칙 세 개</h2>
+<h2 id="s-rule">2. 끝까지 쓰는 규칙</h2>
 <p><b>ID 범위.</b> <span class="vk">0~3</span> 특수 토큰(pad, unk, bos, eos), <span class="vk">4~259</span> 바이트, <span class="vk">260</span>부터 병합 토큰. 제공된 <code>encode</code>는 <span class="vs">self.merges</span>를 등록 순서대로 다시 적용하며 <span class="vk">260</span> + 순번으로 ID를 매긴다. 그래서 TODO 3의 등록 순서가 이 번호와 어긋나면 encode 결과가 달라진다.</p>
 <p><b>크기 문자.</b> B 배치, T 길이, <span class="vk">C</span> emb_dim, <span class="vk">V</span> vocab_size, <span class="vk">H</span> head 수, <span class="vk">D = C / H</span> (SMOKE에서 <span class="vk">16</span>). 모델의 <span class="vk">V</span>와 토크나이저 어휘 수는 같아야 한다.</p>
 <p><b>마지막 축.</b> LayerNorm은 마지막 축, attention은 마지막 두 축만 본다. 그래서 앞의 (B)나 (B, H)는 묶음 번호로만 취급된다. cross entropy만 1번 축을 클래스로 읽는다. 그래서 TODO 12에서 (B·T, V)로 펼친다.</p>
 
-<h2>3. Day 2 토큰화 — bpe.py</h2>
-<div class="t"><b class="n">TODO 1</b><code>get_pair_counts(<span class="vi">ids</span>)</code> → <span class="vo">dict</span>
+<h3>설정값이 가는 곳</h3>
+<p>크기를 파일마다 따로 적으면 서로 어긋난다. 그래서 <code>configs.py</code>의 값 하나가 여러 부품의 크기를 함께 정한다.</p>
+<table>
+<tr><th>설정 키</th><th>받는 곳</th></tr>
+<tr><td><span class="vk">vocab_size</span></td><td>GPTModel의 <span class="vs">tok_emb</span> 행 수, <span class="vs">out_head</span> 출력 칸 수. _DATA 쪽 값은 <code>BPETokenizer(vocab_size=…)</code>의 목표 어휘 수. 둘을 <code>assert_vocab_match</code>가 비교</td></tr>
+<tr><td><span class="vk">context_length</span></td><td><span class="vs">pos_emb</span> 행 수, MultiHeadAttention의 <span class="vs">mask</span> 표 크기. 노트북이 create_dataloader_v1의 max_length·stride와 NSMCDataset의 max_length로 넘김. generate_and_print_sample·classify_review는 설정 대신 <code>model.pos_emb.weight.shape[0]</code>으로 다시 읽음</td></tr>
+<tr><td><span class="vk">emb_dim</span></td><td>tok_emb·pos_emb 열 수, LayerNorm 크기, FeedForward <span class="vk">C → 4C → C</span>, MultiHeadAttention d_in·d_out, out_head 입력 칸 수</td></tr>
+<tr><td><span class="vk">n_heads</span> · <span class="vk">n_layers</span></td><td>MultiHeadAttention num_heads (head_dim = emb_dim ÷ n_heads) · trf_blocks 안 TransformerBlock 개수</td></tr>
+<tr><td><span class="vk">drop_rate</span> · <span class="vk">qkv_bias</span></td><td>drop_emb, drop_shortcut, attention weight dropout · W_query·W_key·W_value의 bias</td></tr>
+<tr><td>_TRAIN</td><td>batch_size → create_dataloader_v1. learning_rate·weight_decay → 노트북의 AdamW. num_epochs·eval_freq·eval_iter·grad_clip → train_model_simple</td></tr>
+<tr><td>_DATA</td><td>chars → corpus를 자르는 글자 수. vocab_size → BPETokenizer. vocab_path → load·save</td></tr>
+</table>
+
+<h3>PyTorch가 대신 부르는 것</h3>
+<p>소스에서 이름으로 검색하면 forward를 부르는 줄이 없다. 그 이유는 PyTorch가 대신 부르기 때문이다. 근거는 PyTorch 동작이다(소스 검색 결과가 아님).</p>
+<ul>
+<li><span class="imp">model(x)</span>, <span class="imp">self.tok_emb(ids)</span>처럼 층 객체 뒤에 괄호를 붙이면 그 층의 <code>forward</code>가 돈다. 텐서 뒤에 괄호를 붙이면 <code>TypeError: 'Tensor' object is not callable</code>(관측).</li>
+<li><span class="imp">nn.Sequential</span>은 안에 든 층의 forward를 넣은 순서대로 부른다. <span class="vs">trf_blocks</span>, FeedForward의 <span class="vs">layers</span>가 이것이다.</li>
+<li><span class="imp">DataLoader</span>는 Dataset의 <code>__len__</code>으로 개수를 알고, <code>__getitem__</code>으로 하나씩 꺼내 batch_size개를 쌓아 (B, T)를 만든다.</li>
+<li><span class="imp">nn.Dropout</span>은 <code>model.train()</code> 상태에서만 값 일부를 0으로 만들고, <code>model.eval()</code> 상태에서는 그대로 통과시킨다. 그래서 평가·생성 함수가 먼저 <code>model.eval()</code>을 부른다.</li>
+<li><span class="imp">register_buffer</span>로 둔 텐서는 <code>model.to(device)</code> 때 함께 옮겨지고 학습은 되지 않는다.</li>
+</ul>
+
+<h3>import 두 줄</h3>
+<p><code>attention.py</code>, <code>model.py</code>, <code>train.py</code>는 <code>try: from .x import …</code> 다음 <code>except ImportError: from x import …</code>로 불러온다. 노트북은 src 폴더를 경로에 넣고 <code>from model import GPTModel</code>처럼 파일 이름으로 바로 부른다. 그래서 같은 파일이 패키지로 불릴 때와 파일 이름으로 불릴 때 모두 돈다.</p>
+
+<h3>자주 쓰는 텐서 도구</h3>
+<p>예시는 작은 텐서로 직접 돌린 결과다. 오른쪽 칸은 제공 코드에서 그 도구를 쓰는 곳이다.</p>
+<table>
+<tr><th>도구</th><th>입력 → 출력</th><th>제공 코드에서</th></tr>
+<tr><td><code>t.shape</code></td><td>(2, 4) 텐서 → <code>torch.Size([2, 4])</code>. 괄호 없이 쓴다</td><td>classify_review의 <code>model.pos_emb.weight.shape[0]</code></td></tr>
+<tr><td><code>torch.arange(n, device=…)</code></td><td><code>arange(3)</code> → [0, 1, 2], <code>arange(5)</code> → [0, 1, 2, 3, 4]</td><td>utils · shape_trace</td></tr>
+<tr><td><code>x[:, -k:]</code></td><td>[[1,2,3,4,5],[6,7,8,9,10]], k=2 → [[4,5],[9,10]]</td><td>train · generate</td></tr>
+<tr><td><code>x[:, -1, :]</code></td><td>(2, 3, 4) → (2, 4): 모든 행, 둘째 축의 맨 끝 한 칸</td><td>train · generate</td></tr>
+<tr><td><code>torch.argmax(x, dim=-1, keepdim=…)</code></td><td>[[0.1, 2.5, 0.7], [3.0, 0.2, 1.1]] → keepdim=True면 [[1], [0]] (2, 1), 없으면 [1, 0] (2,)</td><td>train · generate (keepdim=True), finetune · calc_accuracy_loader (없음)</td></tr>
+<tr><td><code>torch.cat((a, b), dim=1)</code></td><td>(2, 2) [[1,2],[3,4]] + (2, 1) [[9],[8]] → [[1,2,9],[3,4,8]] (2, 3)</td><td>train · generate</td></tr>
+<tr><td><code>t.unsqueeze(0)</code> · <code>t.squeeze(0)</code></td><td>[5, 9] (2,) → [[5, 9]] (1, 2) · 그 반대</td><td>train · text_to_token_ids · token_ids_to_text</td></tr>
+<tr><td><code>with torch.no_grad():</code></td><td>안의 계산에 gradient 기록을 남기지 않는다</td><td>train · evaluate_model, generate</td></tr>
+<tr><td><code>t.item()</code></td><td>원소 1개 텐서 → 파이썬 숫자. 원소가 여럿이면 <code>RuntimeError: a Tensor with 24 elements cannot be converted to Scalar</code>(관측)</td><td>train · calc_loss_loader</td></tr>
+</table>
+
+<h2 id="s-bpe">3. bpe.py 토큰화</h2>
+<p>모델은 글자를 직접 받지 못한다. 그래서 글을 정수 ID 목록으로 바꾸는 토크나이저가 필요하다. 이 파일은 바이트 256개를 기본 토큰으로 두고, 자주 붙어 나오는 쌍을 새 ID로 등록해(BPE) 목록을 짧게 만든다. 상수: <span class="vk">SPECIAL_IDS</span> = {&lt;pad&gt;: 0, &lt;unk&gt;: 1, &lt;bos&gt;: 2, &lt;eos&gt;: 3}, <span class="vk">BYTE_OFFSET</span> = 4, <span class="vk">NUM_BYTES</span> = 256. 그래서 바이트 ID는 바이트값 + 4(4~259), 병합 ID는 4 + 256 + 순번(260~)이다.</p>
+
+<div class="t" id="bpe-get_pair_counts" data-fn="bpe.py::get_pair_counts"><b class="n">TODO 1</b><code>get_pair_counts(<span class="vi">ids</span>)</code> → <span class="vo">dict</span>
+<dl class="k">
+<dt>왜</dt><dd>어떤 쌍을 합칠지 고르려면 쌍마다 개수가 있어야 한다.</dd>
+<dt>받음</dt><dd><span class="vi">ids</span>: int 목록 ← <a class="f" href="#bpe-BPETokenizer-train">train</a>이 반복마다 현재 목록을 넘김.</dd>
+<dt>단계</dt><dd><span class="vi">ids</span>와 한 칸 민 <span class="vi">ids</span>를 나란히 놓고 이웃 쌍마다 개수를 센다. 겹쳐 센다.</dd>
+<dt>돌려줌</dt><dd><span class="vo">dict</span> {(앞 ID, 뒤 ID): 개수}</dd>
+<dt>쓰는 곳</dt><dd>train이 이 dict에서 1등 쌍을 고르고, 1등 개수가 <span class="vk">2</span> 미만이면 멈춘다. 노트북 Day 2 첫 셀이 직접 출력.</dd>
+<dt>빠지면</dt><dd>원소 0~1개면 쌍이 없어 <span class="vo">{}</span>. train은 빈 dict를 멈춤 신호로 쓴다.</dd>
+</dl>
 <div class="ex"><span class="vi">[1, 2, 1, 2, 3]</span> → <span class="vo">{(1, 2): 2, (2, 1): 1, (2, 3): 1}</span></div>
 <div class="pv">
 <div class="hd">쌍 = 바로 붙어 있는 두 칸. 한 칸씩 밀며 꺼낸다</div>
@@ -91,11 +197,17 @@ th{background:var(--bg)}
 <div class="hd">겹쳐 센다: 가운데 5가 두 쌍에 모두 들어간다</div>
 <div class="row"><span class="c on">5</span><span class="c on">5</span><span class="c">5</span><span class="lb">(5, 5)</span></div>
 <div class="row"><span class="c">5</span><span class="c on">5</span><span class="c on">5</span><span class="lb">(5, 5) ← 두 번째 → {(5, 5): 2}</span></div>
-</div>
-<p>어떤 쌍을 합칠지 고르려면 개수가 있어야 한다. 그래서 <span class="vi">ids</span>와 한 칸 민 <span class="vi">ids</span>를 나란히 놓고 이웃 쌍마다 개수를 세어 <span class="vo">dict</span>로 돌려준다.</p>
-<p class="edge">원소 0~1개면 쌍이 없어 <span class="vo">{}</span>.</p></div>
+</div></div>
 
-<div class="t"><b class="n">TODO 2</b><code>merge_pair(<span class="vi">ids</span>, <span class="vi">pair</span>, <span class="vi">new_id</span>)</code> → <span class="vo">새 list</span>
+<div class="t" id="bpe-merge_pair" data-fn="bpe.py::merge_pair"><b class="n">TODO 2</b><code>merge_pair(<span class="vi">ids</span>, <span class="vi">pair</span>, <span class="vi">new_id</span>)</code> → <span class="vo">새 list</span>
+<dl class="k">
+<dt>왜</dt><dd>등록한 쌍을 목록에서 실제로 바꾸지 않으면 다음 반복에서 같은 쌍이 또 1등이 된다.</dd>
+<dt>받음</dt><dd>← <a class="f" href="#bpe-BPETokenizer-train">train</a>: 방금 등록한 1등 쌍과 새 ID. ← <a class="f" href="#bpe-BPETokenizer-encode">encode</a>: <span class="vs">self.merges</span>의 쌍을 순서대로, <span class="vi">new_id</span> = <span class="vk">260</span> + 순번.</dd>
+<dt>단계</dt><dd>왼쪽부터 보며 <span class="vi">pair</span>와 맞으면 <span class="vi">new_id</span>를 넣고 두 칸, 아니면 그대로 넣고 한 칸 간다.</dd>
+<dt>돌려줌</dt><dd><span class="vo">새 list</span>. <span class="vi">ids</span>는 고치지 않는다.</dd>
+<dt>쓰는 곳</dt><dd>train이 다음 반복의 ids로 갈아 끼운다. encode는 마지막 결과를 모델 입력 ID로 돌려준다.</dd>
+<dt>빠지면</dt><dd>겹쳐 바꾸면 [5, 5, 5]가 [99, 5]가 아닌 값이 된다. train과 encode가 같은 함수를 쓰므로 둘 다 같은 방향으로 틀리고, docstring 예시와 제공된 <code>data/*.json</code> 어휘를 load해 쓸 때의 결과와 어긋난다.</dd>
+</dl>
 <div class="ex"><span class="vi">[1, 2, 1, 2, 3]</span>, <span class="vi">(1, 2)</span>, <span class="vi">99</span> → <span class="vo">[99, 99, 3]</span></div>
 <div class="pv">
 <div class="row"><span class="c on">1</span><span class="c on">2</span><span class="c on">1</span><span class="c on">2</span><span class="c">3</span><span class="lb">pair가 나온 자리</span></div>
@@ -103,11 +215,52 @@ th{background:var(--bg)}
 <div class="hd">겹쳐 바꾸지 않는다: 앞 두 칸을 바꾸면 두 칸 건너뛰어 가운데 5는 다시 안 쓴다</div>
 <div class="row"><span class="c on">5</span><span class="c on">5</span><span class="c">5</span><span class="lb">(5, 5)</span></div>
 <div class="row"><span class="c new">99</span><span class="c">5</span><span class="lb">남은 5는 짝이 없어 그대로</span></div>
-</div>
-<p>목록을 바꾸지 않으면 다음 반복에서 같은 쌍이 또 1등이 된다. 그래서 왼쪽부터 보며 <span class="vi">pair</span>와 맞으면 <span class="vi">new_id</span>를 넣고 두 칸, 아니면 그대로 넣고 한 칸 간다.</p>
-<p class="edge"><span class="vi">ids</span>는 고치지 않고 <span class="vo">새 list</span>를 돌려준다.</p></div>
+</div></div>
 
-<div class="t"><b class="n">TODO 3</b><code>BPETokenizer.train(<span class="vi">corpus</span>)</code> → <span class="vs">self.id_to_token</span> <span class="vs">self.token_to_id</span> <span class="vs">self.merges</span> 채움
+<div class="t" id="bpe-BPETokenizer-init" data-fn="bpe.py::BPETokenizer.__init__"><b class="n p">제공</b><code>BPETokenizer(<span class="vk">vocab_size=3000</span>)</code> → <span class="vo">토크나이저 객체</span>
+<dl class="k">
+<dt>왜</dt><dd>어휘 표 세 개와 목표 어휘 수를 한 객체에 담아야 학습·변환·저장이 같은 표를 쓴다.</dd>
+<dt>받음</dt><dd><span class="vk">vocab_size</span> ← 노트북이 SMOKE·LIGHT·BASIC_DATA의 300·1000·3000을 넘김.</dd>
+<dt>단계</dt><dd><span class="vs">self.vocab_size</span> 저장 → 빈 <span class="vs">self.id_to_token</span>, <span class="vs">self.token_to_id</span>, <span class="vs">self.merges</span> → <a class="f" href="#bpe-BPETokenizer-_init_special_tokens">_init_special_tokens</a></dd>
+<dt>돌려줌</dt><dd>어휘 260개(특수 4 + 바이트 256)가 채워진 객체</dd>
+<dt>쓰는 곳</dt><dd>바로 <code>.train(…)</code> 또는 <code>.load(…)</code>를 이어 부른다 (Day 2, 검증 3, Light, Basic 셀).</dd>
+</dl></div>
+
+<div class="t" id="bpe-BPETokenizer-_init_special_tokens" data-fn="bpe.py::BPETokenizer._init_special_tokens"><b class="n p">제공</b><code>_init_special_tokens()</code> → <span class="vo">없음</span> (self 표를 채움)
+<dl class="k">
+<dt>왜</dt><dd>병합 토큰 번호가 <span class="vk">260</span>부터 시작하려면 0~259가 먼저 채워져 있어야 한다.</dd>
+<dt>단계</dt><dd>표 셋 비우기 → &lt;pad&gt;&lt;unk&gt;&lt;bos&gt;&lt;eos&gt;의 UTF-8 바이트를 0~3에 → 바이트 0~255를 <span class="vk">BYTE_OFFSET</span>을 더한 4~259에. <span class="vs">self.id_to_token</span>과 <span class="vs">self.token_to_id</span>를 함께 채운다.</dd>
+<dt>쓰는 곳</dt><dd><a class="f" href="#bpe-BPETokenizer-init">__init__</a>, 그리고 <a class="f" href="#bpe-BPETokenizer-train">train</a> 맨 앞. 그래서 같은 객체로 다시 학습해도 260번부터 새로 매긴다.</dd>
+</dl></div>
+
+<div class="t" id="bpe-BPETokenizer-getters" data-fn="bpe.py::BPETokenizer.get_pad_id bpe.py::BPETokenizer.get_unk_id bpe.py::BPETokenizer.get_bos_id bpe.py::BPETokenizer.get_eos_id"><b class="n p">제공</b><code>get_pad_id()</code> · <code>get_unk_id()</code> · <code>get_bos_id()</code> · <code>get_eos_id()</code> → <span class="vo">0</span> · <span class="vo">1</span> · <span class="vo">2</span> · <span class="vo">3</span>
+<dl class="k">
+<dt>왜</dt><dd>특수 토큰 번호를 숫자로 외워 쓰지 않게 한다.</dd>
+<dt>쓰는 곳</dt><dd>get_bos_id·get_eos_id ← <a class="f" href="#bpe-BPETokenizer-encode">encode</a>(add_bos_eos=True). get_pad_id ← 노트북 Day 8이 NSMCDataset, train_classifier_simple, classify_review의 <span class="vi">pad_token_id</span>로 넘김. get_unk_id ← src·노트북에서 부르는 곳 없음.</dd>
+</dl></div>
+
+<div class="t" id="bpe-BPETokenizer-len" data-fn="bpe.py::BPETokenizer.__len__"><b class="n p">제공</b><code>len(tokenizer)</code> → <span class="vo">현재 어휘 수</span>
+<dl class="k">
+<dt>왜</dt><dd>파이썬은 <code>len(객체)</code>를 부르면 그 객체의 <code>__len__</code>을 부른다. 이 메서드가 있어야 <code>len(tokenizer)</code>로 어휘 수를 볼 수 있다.</dd>
+<dt>단계</dt><dd><code>len(self.id_to_token)</code></dd>
+<dt>쓰는 곳</dt><dd>src·노트북에서 <code>len(tokenizer)</code>로 부르는 곳 없음. <a class="f" href="#configs-assert_vocab_match">assert_vocab_match</a>와 노트북은 <code>len(tokenizer.id_to_token)</code>을 직접 센다.</dd>
+</dl></div>
+
+<div class="t" id="bpe-BPETokenizer-train" data-fn="bpe.py::BPETokenizer.train"><b class="n">TODO 3</b><code>BPETokenizer.train(<span class="vi">corpus</span>)</code> → <span class="vo">self</span> (<span class="vs">self.id_to_token</span> <span class="vs">self.token_to_id</span> <span class="vs">self.merges</span> 채움)
+<dl class="k">
+<dt>왜</dt><dd>한 번만 합치면 두 바이트짜리 토큰밖에 없다. 그래서 세기 → 1등 고르기 → 등록 → 바꾸기를 반복한다.</dd>
+<dt>받음</dt><dd><span class="vi">corpus</span>: 문자열 ← 노트북이 <code>corpus[:SMOKE_DATA['chars']]</code>(<span class="vk">5,000</span>자)를 넘김.</dd>
+<dt>단계</dt><dd><ol>
+<li><span class="must">_init_special_tokens()</span>로 표를 처음 상태로 (제공 줄)</li>
+<li>corpus를 UTF-8 바이트로 바꾸고 각 값 + <span class="vk">4</span> (제공 줄)</li>
+<li>어휘 수가 <span class="vs">self.vocab_size</span>에 닿을 때까지: <a class="f" href="#bpe-get_pair_counts">get_pair_counts</a> → 쌍이 없으면 멈춤 → 1등 쌍 (동점이면 ID가 작은 쌍) → 개수 <span class="vk">2</span> 미만이면 멈춤</li>
+<li>새 ID = 현재 어휘 수, 새 바이트 = 두 토큰 바이트를 이어 붙인 값 → <span class="must">세 표에 모두 등록</span></li>
+<li><a class="f" href="#bpe-merge_pair">merge_pair</a>로 ids를 갈아 끼움</li>
+</ol></dd>
+<dt>돌려줌</dt><dd><span class="vo">self</span>. 그래서 <code>BPETokenizer(…).train(…)</code>, <code>basic_tok.train(…).save(…)</code>처럼 이어 쓴다.</dd>
+<dt>쓰는 곳</dt><dd>채운 <span class="vs">self.merges</span>는 <a class="f" href="#bpe-BPETokenizer-encode">encode</a>가, <span class="vs">self.id_to_token</span>은 <a class="f" href="#bpe-BPETokenizer-decode">decode</a>·<a class="f" href="#bpe-BPETokenizer-save">save</a>·assert_vocab_match가 읽는다.</dd>
+<dt>빠지면</dt><dd>등록 순서나 동점 규칙이 어긋나면 encode의 260 + 순번과 맞지 않고, 제공된 <code>data/*.json</code>과 다른 어휘가 된다.</dd>
+</dl>
 <div class="ex"><span class="vi">"abab"</span> → (101,102) 등록: <span class="vk">260</span> = b"ab" → [260, 260] → (260,260)은 1번뿐 → 멈춤, <span class="vs">self.merges</span> 1개</div>
 <div class="pv">
 <div class="row"><span class="c in">a</span><span class="c in">b</span><span class="c in">a</span><span class="c in">b</span><span class="lb">corpus</span></div>
@@ -115,12 +268,70 @@ th{background:var(--bg)}
 <div class="row"><span class="c on">101</span><span class="c on">102</span><span class="c on">101</span><span class="c on">102</span><span class="lb">TODO 1: 1등 쌍 (101, 102) 2번</span></div>
 <div class="row"><span class="c new">260</span><span class="c new">260</span><span class="lb">등록 후 TODO 2로 바꿈</span></div>
 <div class="row"><span class="c on">260</span><span class="c on">260</span><span class="lb">(260, 260) 1번 → 2 미만이라 멈춤</span></div>
-</div>
-<p>한 번만 합치면 두 바이트짜리 토큰밖에 없다. 그래서 세기(TODO 1) → 1등 고르기 → 등록 → 바꾸기(TODO 2)를 반복한다. 등록 때 새 ID(= 현재 어휘 수, 처음은 <span class="vk">260</span>)를 <span class="vs">self.id_to_token</span>, <span class="vs">self.token_to_id</span>, <span class="vs">self.merges</span> 세 곳에 함께 넣는다.</p>
-<p class="edge">멈춤: 쌍이 없거나, 1등 개수가 <span class="vk">2</span> 미만이거나, <span class="vk">vocab_size</span>에 닿을 때. 동점이면 ID가 작은 쌍(이래야 제공된 <code>data/*.json</code>과 같다).</p></div>
+</div></div>
 
-<h2>4. Day 3 학습 샘플 — dataset.py</h2>
-<div class="t"><b class="n">TODO 4</b><code>GPTDatasetV1.__init__(<span class="vi">txt</span>, <span class="vi">tokenizer</span>, <span class="vk">max_length</span>, <span class="vk">stride</span>)</code> → <span class="vs">self.input_ids</span> <span class="vs">self.target_ids</span> 채움
+<div class="t" id="bpe-BPETokenizer-save" data-fn="bpe.py::BPETokenizer.save"><b class="n p">제공</b><code>save(<span class="vi">path</span>)</code> → <span class="vo">없음</span> (JSON 파일)
+<dl class="k">
+<dt>왜</dt><dd>Basic 어휘(<span class="vk">1,500,000</span>자 학습)를 매번 다시 학습하지 않으려고.</dd>
+<dt>받음</dt><dd><span class="vi">path</span> ← 노트북 Basic 셀이 <span class="vk">BASIC_DATA['vocab_path']</span>를 넘김.</dd>
+<dt>단계</dt><dd>상위 폴더 만들기 → {vocab_size, id_to_token(바이트를 숫자 목록으로), merges} → JSON으로 쓰기</dd>
+<dt>쓰는 곳</dt><dd>저장한 파일을 <a class="f" href="#bpe-BPETokenizer-load">load</a>가 읽는다.</dd>
+</dl></div>
+
+<div class="t" id="bpe-BPETokenizer-load" data-fn="bpe.py::BPETokenizer.load"><b class="n p">제공</b><code>load(<span class="vi">path</span>)</code> → <span class="vo">self</span>
+<dl class="k">
+<dt>왜</dt><dd>Smoke·Light 어휘는 <code>data/</code>에 미리 들어 있어서 학습을 건너뛸 수 있다.</dd>
+<dt>받음</dt><dd><span class="vi">path</span> ← 노트북 Light 셀(<span class="vk">LIGHT_DATA['vocab_path']</span>), Basic 셀(파일이 있을 때). Day 2 셀 주석: BPE 학습에서 막히면 train 대신 load.</dd>
+<dt>단계</dt><dd>JSON 읽기 → <span class="vs">self.id_to_token</span>(키는 int, 값은 bytes) → <span class="vs">self.token_to_id</span>는 그 표를 뒤집어 만든다 → <span class="vs">self.merges</span>는 튜플 목록</dd>
+<dt>돌려줌</dt><dd><span class="vo">self</span> → <code>BPETokenizer(…).load(…)</code>로 이어 쓴다.</dd>
+<dt>쓰는 곳</dt><dd>불러온 토크나이저를 <a class="f" href="#configs-assert_vocab_match">assert_vocab_match</a> → <a class="f" href="#dataset-create_dataloader_v1">create_dataloader_v1</a>에 넘긴다.</dd>
+</dl></div>
+
+<div class="t" id="bpe-BPETokenizer-encode" data-fn="bpe.py::BPETokenizer.encode"><b class="n p">제공</b><code>encode(<span class="vi">text</span>, <span class="vi">add_bos_eos=False</span>)</code> → <span class="vo">list[int]</span>
+<dl class="k">
+<dt>왜</dt><dd>학습이 끝난 뒤 새 글을 학습 때와 같은 규칙으로 ID로 바꿔야 모델이 읽는다.</dd>
+<dt>받음</dt><dd><span class="vi">text</span> ← <a class="f" href="#dataset-GPTDatasetV1-init">GPTDatasetV1.__init__</a>(말뭉치 전체), <a class="f" href="#finetune-NSMCDataset-init">NSMCDataset.__init__</a>(리뷰마다), <a class="f" href="#finetune-classify_review">classify_review</a>, <a class="f" href="#train-text_to_token_ids">text_to_token_ids</a>, 노트북 Day 2 왕복 확인</dd>
+<dt>단계</dt><dd>UTF-8 바이트 + <span class="vk">4</span> → <span class="vs">self.merges</span>를 학습 순서대로 <a class="f" href="#bpe-merge_pair">merge_pair</a> (순번 k → <span class="vk">260</span> + k) → add_bos_eos면 앞에 <span class="vk">2</span>, 뒤에 <span class="vk">3</span></dd>
+<dt>돌려줌</dt><dd><span class="vo">list[int]</span> → 호출한 쪽이 텐서로 바꿔 모델 입력을 만든다.</dd>
+</dl></div>
+
+<div class="t" id="bpe-BPETokenizer-decode" data-fn="bpe.py::BPETokenizer.decode"><b class="n p">제공</b><code>decode(<span class="vi">ids</span>, <span class="vi">skip_special=True</span>)</code> → <span class="vo">str</span>
+<dl class="k">
+<dt>왜</dt><dd>모델이 낸 ID를 글로 되돌려야 생성 결과를 사람이 읽는다.</dd>
+<dt>받음</dt><dd><span class="vi">ids</span> ← <a class="f" href="#train-token_ids_to_text">token_ids_to_text</a>, 노트북 Day 2·3</dd>
+<dt>단계</dt><dd>skip_special이면 0~3을 건너뜀 → <span class="vs">self.id_to_token</span>의 바이트를 이어 붙임(없는 ID는 빈 바이트) → UTF-8로 풀되 깨진 바이트는 <code>errors="replace"</code></dd>
+<dt>돌려줌</dt><dd><span class="vo">str</span> → token_ids_to_text가 그대로 돌려주고, 노트북이 print</dd>
+<dt>빠지면</dt><dd>창 경계에서 한글 UTF-8 바이트가 잘리면 결과 양 끝에 '�'가 보인다 (노트북 Day 3 셀 주석). 에러가 아니라 replace 처리 결과다.</dd>
+</dl></div>
+
+<h2 id="s-configs">4. configs.py 설정</h2>
+<p>규모마다 크기를 따로 적으면 파일끼리 어긋난다. 그래서 모델(_CONFIG), 학습(_TRAIN), 데이터(_DATA) 설정을 규모별로 한 곳에 둔다. 값이 어느 부품으로 가는지는 <a href="#s-rule">2장 표</a>에 있다.</p>
+<table>
+<tr><th></th><th>vocab_size</th><th>context_length</th><th>emb_dim</th><th>n_heads</th><th>n_layers</th><th>drop_rate</th><th>학습 글자 수</th></tr>
+<tr><td>Smoke</td><td>300</td><td>32</td><td>64</td><td>4</td><td>2</td><td>0.0</td><td>5,000</td></tr>
+<tr><td>Light</td><td>1000</td><td>64</td><td>128</td><td>4</td><td>2</td><td>0.1</td><td>100,000</td></tr>
+<tr><td>Basic</td><td>3000</td><td>128</td><td>192</td><td>6</td><td>4</td><td>0.1</td><td>1,500,000</td></tr>
+</table>
+
+<div class="t" id="configs-assert_vocab_match" data-fn="configs.py::assert_vocab_match"><b class="n p">제공</b><code>assert_vocab_match(<span class="vi">config</span>, <span class="vi">tokenizer</span>)</code> → <span class="vo">없음</span> 또는 ValueError
+<dl class="k">
+<dt>왜</dt><dd>모델 <span class="vk">vocab_size</span>와 토크나이저 어휘 수가 다르면 조용히 학습이 망가지거나 IndexError가 난다 (configs.py 머리말).</dd>
+<dt>받음</dt><dd>← 노트북 검증 3, Light, Basic 셀 맨 앞. 토크나이저를 만든 직후, 데이터로더·모델을 만들기 전.</dd>
+<dt>단계</dt><dd>n = <code>len(tokenizer.id_to_token)</code> → <code>config["vocab_size"]</code>와 비교</dd>
+<dt>돌려줌</dt><dd>같으면 아무것도 안 하고 지나간다. 다르면 <code>ValueError</code>: 모델이 더 크면 학습되지 않는 임베딩 행이 생기고, 더 작으면 <code>IndexError(index out of range in self)</code>가 난다는 안내 문구.</dd>
+</dl></div>
+
+<h2 id="s-dataset">5. dataset.py 학습 샘플</h2>
+<p>ID 목록만으로는 무엇을 맞힐지가 없다. 그래서 (input, target) 쌍을 만들고, DataLoader가 그 쌍을 묶음으로 나눠 준다.</p>
+
+<div class="t" id="dataset-GPTDatasetV1-init" data-fn="dataset.py::GPTDatasetV1.__init__"><b class="n">TODO 4</b><code>GPTDatasetV1.__init__(<span class="vi">txt</span>, <span class="vi">tokenizer</span>, <span class="vk">max_length</span>, <span class="vk">stride</span>)</code> → <span class="vs">self.input_ids</span> <span class="vs">self.target_ids</span> 채움
+<dl class="k">
+<dt>왜</dt><dd>위치 i의 정답이 "i 다음 토큰"이 되도록, 한 칸 어긋난 두 구간이 짝으로 있어야 한다.</dd>
+<dt>받음</dt><dd>← <a class="f" href="#dataset-create_dataloader_v1">create_dataloader_v1</a>이 인자를 그대로 넘김. 노트북은 <span class="vk">max_length</span> = <span class="vk">stride</span> = context_length.</dd>
+<dt>단계</dt><dd><code>tokenizer.encode(txt)</code>(제공 줄) → 시작점을 0부터 <span class="vk">stride</span> 간격으로 옮기며 <span class="h0">input</span> <span class="vk">max_length</span>칸, <span class="h1">target</span> 한 칸 민 구간 → 각각 텐서로 바꿔 두 목록에 쌓기</dd>
+<dt>쓰는 곳</dt><dd><a class="f" href="#dataset-GPTDatasetV1-getitem">__getitem__</a>이 i번째 쌍을 꺼내 준다.</dd>
+<dt>빠지면</dt><dd>마지막 시작점에서 target 칸이 모자라면 길이가 다른 쌍이 생겨 DataLoader가 쌓지 못한다 (도출).</dd>
+</dl>
 <div class="ex">ID [10, 11, 12, 13, 14], <span class="vk">max_length 3</span>, <span class="vk">stride 1</span></div>
 <div class="pv">
 <div class="row"><span class="c g0">10</span><span class="c g0">11</span><span class="c g0">12</span><span class="c">13</span><span class="c">14</span><span class="lb"><span class="h0">input</span> 시작 0</span></div>
@@ -129,24 +340,68 @@ th{background:var(--bg)}
 <div class="row"><span class="c">10</span><span class="c">11</span><span class="c g1">12</span><span class="c g1">13</span><span class="c g1">14</span><span class="lb"><span class="h1">target</span> 시작 1</span></div>
 <div class="row"><span class="c">10</span><span class="c">11</span><span class="c g0">12</span><span class="c g0">13</span><span class="c g0">14</span><span class="c off">?</span><span class="lb">시작 2: target 칸이 모자라 빠짐</span></div>
 </div>
-<p>ID 목록만으로는 무엇을 맞힐지가 없다. 그래서 <span class="vk">stride</span> 간격으로 시작점을 옮기며 <span class="h0">input</span>을 <span class="vk">max_length</span> 길이로 자르고, <span class="h1">target</span>은 한 칸 민 구간으로 만들어 <span class="vs">self.input_ids</span>, <span class="vs">self.target_ids</span>에 텐서로 쌓는다. 덕분에 위치 i의 정답이 "i 다음 토큰"이 된다.</p>
 <p class="edge"><span class="vk">stride 2</span>면 시작 0 하나만 남는다.</p></div>
 
-<h2>5. Day 4~6 블록 부품 — attention_practice.py, attention.py, model.py</h2>
-<p>토큰 벡터는 자기 자신만 안다. 그래서 attention이 앞 토큰 정보를 섞고, LayerNorm이 값 크기를 맞추고, FeedForward가 토큰 하나를 비선형으로 바꾼다. 이 셋을 shortcut으로 묶은 것이 블록이다.</p>
+<div class="t" id="dataset-GPTDatasetV1-len" data-fn="dataset.py::GPTDatasetV1.__len__"><b class="n p">제공</b><code>__len__()</code> → <span class="vo">쌍 개수</span>
+<dl class="k">
+<dt>왜</dt><dd>DataLoader가 샘플 수를 알아야 묶음 수를 정한다 (Dataset 규칙 메서드).</dd>
+<dt>쓰는 곳</dt><dd><span class="imp">DataLoader</span>가 묶음 수를 셀 때. 노트북은 <code>len(tr.dataset)</code>으로 샘플 수를 출력한다.</dd>
+</dl></div>
 
-<div class="t"><b class="n">TODO 5</b><code>scaled_dot_product_attention(<span class="vi">queries</span>, <span class="vi">keys</span>, <span class="vi">values</span>, <span class="vi">mask</span>, <span class="vi">dropout</span>)</code> → <span class="vo">context</span>, <span class="vo">weights</span>
+<div class="t" id="dataset-GPTDatasetV1-getitem" data-fn="dataset.py::GPTDatasetV1.__getitem__"><b class="n p">제공</b><code>__getitem__(<span class="vi">idx</span>)</code> → <span class="vo">(input (T,), target (T,))</span>
+<dl class="k">
+<dt>왜</dt><dd>DataLoader가 i번째 샘플을 꺼낼 때 부르는 Dataset 규칙 메서드다.</dd>
+<dt>쓰는 곳</dt><dd><span class="imp">DataLoader</span>가 batch_size개를 꺼내 (B, T) 두 개로 쌓는다 → train_model_simple의 <code>for input_batch, target_batch in train_loader</code>.</dd>
+</dl></div>
+
+<div class="t" id="dataset-create_dataloader_v1" data-fn="dataset.py::create_dataloader_v1"><b class="n p">제공</b><code>create_dataloader_v1(<span class="vi">txt</span>, <span class="vi">tokenizer</span>, <span class="vk">batch_size=4</span>, <span class="vk">max_length=256</span>, <span class="vk">stride=128</span>, shuffle=True, drop_last=True, num_workers=0)</code> → <span class="vo">DataLoader</span>
+<dl class="k">
+<dt>왜</dt><dd>샘플을 하나씩 넣으면 느리고, 순서가 늘 같으면 학습이 앞쪽 글에 치우친다. 그래서 묶고 섞는다.</dd>
+<dt>받음</dt><dd>← 노트북 Day 3 셀, 검증 3·Light·Basic 셀 (train용 shuffle=True, drop_last=True / val용 shuffle=False, drop_last=False)</dd>
+<dt>단계</dt><dd><a class="f" href="#dataset-GPTDatasetV1-init">GPTDatasetV1</a> 만들기 → DataLoader로 감싸기</dd>
+<dt>돌려줌</dt><dd><span class="vo">DataLoader</span>. for로 돌리면 (input (B, T), target (B, T))</dd>
+<dt>쓰는 곳</dt><dd><a class="f" href="#train-train_model_simple">train_model_simple</a>의 train_loader·val_loader, <a class="f" href="#train-calc_loss_loader">calc_loss_loader</a></dd>
+<dt>빠지면</dt><dd>drop_last=True면 마지막 덜 찬 묶음을 버린다. max_length가 context_length보다 크면 위치 표 범위를 넘는다 (도출).</dd>
+</dl></div>
+
+<h2 id="s-attn">6. attention_practice.py · attention.py</h2>
+<p>토큰 벡터는 자기 자신만 안다. 그래서 attention이 앞 토큰 정보를 섞는다. Day 4 함수가 계산 한 번을 하고, Day 5 클래스가 head 여러 개로 나눠 그 함수를 다시 부른다.</p>
+
+<div class="t" id="attnp-scaled_dot_product_attention" data-fn="attention_practice.py::scaled_dot_product_attention"><b class="n">TODO 5</b><code>scaled_dot_product_attention(<span class="vi">queries</span>, <span class="vi">keys</span>, <span class="vi">values</span>, <span class="vi">mask</span>, <span class="vi">dropout</span>)</code> → <span class="vo">context</span>, <span class="vo">weights</span>
+<dl class="k">
+<dt>왜</dt><dd>앞 토큰을 얼마나 참고할지 비율이 필요하다.</dd>
+<dt>받음</dt><dd>← <a class="f" href="#attn-MultiHeadAttention-forward">MultiHeadAttention.forward</a>: (B, H, T, D)와 잘라 낸 mask, <span class="vs">self.dropout</span>. ← 노트북 Day 4: (B, T, D)로 직접.</dd>
+<dt>단계</dt><dd><span class="vi">queries</span>·<span class="vi">keys</span>ᵀ 점수 → <span class="vi">mask</span>가 True인 칸 −∞ → <span class="vk">√D</span>로 나눔 → 마지막 축 softmax로 <span class="vo">weights</span> → 그 비율로 <span class="vi">values</span>를 가중합해 <span class="vo">context</span></dd>
+<dt>돌려줌</dt><dd><span class="vo">context</span> (…, T, D), <span class="vo">weights</span> (…, T, T)</dd>
+<dt>쓰는 곳</dt><dd>MultiHeadAttention.forward가 context를 head끼리 합친다. weights는 return_attention_weights=True일 때 노트북 Day 5 비교 셀로.</dd>
+<dt>빠지면</dt><dd><span class="vi">dropout</span>은 <span class="vi">values</span>에 곱하는 쪽에만 쓰고, 돌려주는 <span class="vo">weights</span>는 dropout 전 값. 마지막 두 축만 쓰므로 (B, H, T, D)도 그대로 돈다(TODO 6이 다시 쓰는 근거).</dd>
+</dl>
 <div class="ex">점수 각 행 [2, 4, 6], <span class="vk">D = 4</span>, <span class="vi">mask</span>로 미래 가림 → <span class="vo">weights</span></div>
 <div class="pv">
 <div class="hd">행 = 지금 토큰, 열 = 참고하는 토큰. 회색 점선 = mask로 가린 미래</div>
 <div class="row"><span class="c on">1</span><span class="c off">0</span><span class="c off">0</span><span class="lb">토큰 1: 자기만 봄</span></div>
 <div class="row"><span class="c on">0.269</span><span class="c on">0.731</span><span class="c off">0</span><span class="lb">토큰 2</span></div>
 <div class="row"><span class="c on">0.090</span><span class="c on">0.245</span><span class="c on">0.665</span><span class="lb">토큰 3 (행 합 1)</span></div>
-</div>
-<p>앞 토큰을 얼마나 참고할지 비율이 필요하다. 그래서 <span class="vi">queries</span>·<span class="vi">keys</span>ᵀ 점수 → <span class="vk">√D</span>로 나눔 → <span class="vi">mask</span>가 True인 칸 −∞ → 마지막 축 softmax로 <span class="vo">weights</span> → 그 비율로 <span class="vi">values</span>를 가중합해 <span class="vo">context</span>를 만든다.</p>
-<p class="edge"><span class="vi">dropout</span>은 <span class="vi">values</span>에 곱하는 쪽에만 쓰고, 돌려주는 <span class="vo">weights</span>는 dropout 전 값. 마지막 두 축만 쓰므로 (B, H, T, D)도 그대로 돈다(TODO 6이 다시 쓰는 근거).</p></div>
+</div></div>
 
-<div class="t"><b class="n">TODO 6</b><code>MultiHeadAttention.forward(<span class="vi">x</span>, <span class="vi">causal_mask</span>, ...)</code> → <span class="vo">(B, T, d_out)</span>
+<div class="t" id="attn-MultiHeadAttention-init" data-fn="attention.py::MultiHeadAttention.__init__"><b class="n p">제공</b><code>MultiHeadAttention(<span class="vk">d_in</span>, <span class="vk">d_out</span>, <span class="vk">context_length</span>, <span class="vk">dropout</span>, <span class="vk">num_heads</span>, <span class="vk">qkv_bias=False</span>)</code> → <span class="vo">층 객체</span>
+<dl class="k">
+<dt>왜</dt><dd>q·k·v를 만들 Linear 세 개, head를 합친 뒤 섞을 out_proj, 미래를 가릴 mask 표가 forward보다 먼저 있어야 한다.</dd>
+<dt>받음</dt><dd>← <a class="f" href="#model-TransformerBlock-init">TransformerBlock.__init__</a>: emb_dim, emb_dim, context_length, drop_rate, n_heads, qkv_bias. ← 노트북 Day 5 셀.</dd>
+<dt>단계</dt><dd><span class="must">assert d_out % num_heads == 0</span> → <span class="vs">self.head_dim</span> = d_out ÷ num_heads → <span class="vs">self.W_query</span> <span class="vs">self.W_key</span> <span class="vs">self.W_value</span> <span class="vs">self.out_proj</span> <span class="vs">self.dropout</span> → <span class="must">register_buffer("mask", …)</span>: context_length × context_length, 대각선 위쪽이 1</dd>
+<dt>쓰는 곳</dt><dd><a class="f" href="#attn-MultiHeadAttention-forward">forward</a>가 이 부품을 쓴다.</dd>
+<dt>빠지면</dt><dd>d_out이 num_heads로 나누어떨어지지 않으면 AssertionError. mask를 버퍼가 아닌 일반 속성으로 두면 <code>model.to(device)</code> 때 따라가지 않는다 (PyTorch 동작에서 도출).</dd>
+</dl></div>
+
+<div class="t" id="attn-MultiHeadAttention-forward" data-fn="attention.py::MultiHeadAttention.forward"><b class="n">TODO 6</b><code>MultiHeadAttention.forward(<span class="vi">x</span>, <span class="vi">causal_mask=True</span>, <span class="vi">return_attention_weights=False</span>)</code> → <span class="vo">(B, T, d_out)</span>
+<dl class="k">
+<dt>왜</dt><dd>attention 한 번은 토큰 사이 관계를 한 종류 점수로만 본다. 그래서 C칸을 H개로 나눠 동시에 계산한다.</dd>
+<dt>받음</dt><dd><span class="vi">x</span> (B, T, C) ← <span class="imp">TransformerBlock.forward의 self.att(…)</span>. 노트북 Day 5는 return_attention_weights=True로 직접.</dd>
+<dt>단계</dt><dd><span class="vs">self.W_query</span>·<span class="vs">self.W_key</span>·<span class="vs">self.W_value</span>로 q·k·v → 아래처럼 <span class="h0">head0</span>, <span class="h1">head1</span>로 나눠 (B, H, T, D) → <span class="vi">causal_mask</span>가 True면 <span class="vs">self.mask</span>에서 앞 T×T만 bool로 → <a class="f" href="#attnp-scaled_dot_product_attention">scaled_dot_product_attention</a>(+ <span class="vs">self.dropout</span>) → 되돌려 transpose → <span class="must">contiguous</span> → view → <span class="vs">self.out_proj</span></dd>
+<dt>돌려줌</dt><dd><span class="vo">(B, T, d_out)</span>. return_attention_weights=True면 (context, weights)</dd>
+<dt>쓰는 곳</dt><dd>TransformerBlock.forward가 drop_shortcut 뒤 shortcut과 더한다.</dd>
+<dt>빠지면</dt><dd>transpose 직후 view는 RuntimeError(직접 재현 기록). 그래서 contiguous가 사이에 온다. mask를 T×T로 자르지 않으면 shape 불일치.</dd>
+</dl>
 <div class="ex">토큰 2개 [1, 2, 3, 4], [5, 6, 7, 8], <span class="vk">H = 2</span>, <span class="vk">D = 2</span></div>
 <div class="pv">
 <div class="hd">C칸을 H개로 자른다: 앞 D칸 = <span class="h0">head0</span>, 뒤 D칸 = <span class="h1">head1</span></div>
@@ -154,63 +409,388 @@ th{background:var(--bg)}
 <div class="row"><span class="c g0">1</span><span class="c g0">2</span><span class="sp"></span><span class="c g0">5</span><span class="c g0">6</span><span class="lb"><span class="h0">head0</span> reshape → transpose (맞음)</span></div>
 <div class="row"><span class="c g1">3</span><span class="c g1">4</span><span class="sp"></span><span class="c g1">7</span><span class="c g1">8</span><span class="lb"><span class="h1">head1</span></span></div>
 <div class="row"><span class="c g0">1</span><span class="c g0">2</span><span class="sp"></span><span class="c g1">3</span><span class="c g1">4</span><span class="lb">바로 view한 head0: 토큰1이 두 토큰으로 쪼개짐 (틀림)</span></div>
-</div>
-<p>attention 한 번은 토큰 사이 관계를 한 종류 점수로만 본다. 그래서 <span class="vs">self.W_query</span>·<span class="vs">self.W_key</span>·<span class="vs">self.W_value</span>로 q·k·v를 만들고, 위처럼 <span class="h0">head0</span>, <span class="h1">head1</span>로 나눠 (B, H, T, D)로 TODO 5에 넘긴다. <span class="vi">causal_mask</span>가 True면 <span class="vs">self.mask</span> 표에서 앞 T×T만 잘라 쓴다. 결과는 되돌려 transpose → contiguous → view로 합치고 <span class="vs">self.out_proj</span>를 지나 <span class="vo">(B, T, d_out)</span>이 된다.</p>
-<p class="edge">transpose 직후 view는 RuntimeError(직접 재현 기록). 그래서 contiguous가 사이에 온다.</p></div>
+</div></div>
 
-<div class="t"><b class="n">TODO 7</b><code>LayerNorm.forward(<span class="vi">x</span>)</code> → <span class="vo">정규화된 x</span>
+<h2 id="s-model">7. model.py 모델</h2>
+<p>attention은 섞기만 하므로 값 크기를 맞추는 LayerNorm과 토큰 하나를 비선형으로 바꾸는 FeedForward가 함께 있어야 한다. 이 셋을 shortcut으로 묶은 것이 TransformerBlock이고, 블록을 n_layers개 쌓고 입구(embedding)와 출구(out_head)를 붙인 것이 GPTModel이다.</p>
+
+<div class="t" id="model-LayerNorm-init" data-fn="model.py::LayerNorm.__init__"><b class="n p">제공</b><code>LayerNorm(<span class="vk">emb_dim</span>)</code> → <span class="vo">층 객체</span>
+<dl class="k">
+<dt>왜</dt><dd>forward의 식 <code>scale × (x − 평균) / √(분산 + eps) + shift</code>에 쓸 값 세 개를 미리 만들어 둔다.</dd>
+<dt>받음</dt><dd>← <a class="f" href="#model-TransformerBlock-init">TransformerBlock.__init__</a>(norm1, norm2), <a class="f" href="#model-GPTModel-init">GPTModel.__init__</a>(final_norm), 노트북 Day 6 셀</dd>
+<dt>단계</dt><dd><span class="vs">self.eps</span> = <span class="vk">1e-5</span>, <span class="vs">self.scale</span> = 1 × emb_dim, <span class="vs">self.shift</span> = 0 × emb_dim. scale·shift는 Parameter라 학습된다.</dd>
+<dt>쓰는 곳</dt><dd><a class="f" href="#model-LayerNorm-forward">LayerNorm.forward</a>가 세 값을 읽는다.</dd>
+</dl></div>
+
+<div class="t" id="model-LayerNorm-forward" data-fn="model.py::LayerNorm.forward"><b class="n">TODO 7</b><code>LayerNorm.forward(<span class="vi">x</span>)</code> → <span class="vo">정규화된 x</span>
+<dl class="k">
+<dt>왜</dt><dd>층을 지날수록 값 크기가 흔들린다.</dd>
+<dt>받음</dt><dd><span class="vi">x</span> (…, C) ← <span class="imp">norm1 · norm2 · final_norm 호출</span></dd>
+<dt>단계</dt><dd><span class="vi">x</span>의 마지막 축 평균·분산(unbiased=False)으로 <span class="vs">self.scale</span> × (<span class="vi">x</span> − 평균) / √(분산 + <span class="vs">self.eps</span>) + <span class="vs">self.shift</span></dd>
+<dt>돌려줌</dt><dd>같은 shape → 다음 층(att, ff, out_head) 입력</dd>
+<dt>빠지면</dt><dd>배치 축이 아니라 마지막 축. keepdim이 없으면 평균이 (…, C)와 브로드캐스팅되지 않는다.</dd>
+</dl>
 <div class="ex"><span class="vi">[1, 2, 3]</span>, <span class="vs">self.scale</span> 1, <span class="vs">self.shift</span> 0 → 평균 2, 분산 0.6667 → <span class="vo">[−1.2247, 0, 1.2247]</span></div>
-<p>층을 지날수록 값 크기가 흔들린다. 그래서 <span class="vi">x</span>의 마지막 축 평균·분산(unbiased=False)으로 <span class="vs">self.scale</span> × (<span class="vi">x</span> − 평균) / √(분산 + <span class="vs">self.eps</span>) + <span class="vs">self.shift</span>를 계산한다(<span class="vs">self.eps</span> = <span class="vk">1e-5</span>).</p>
-<p class="edge">배치 축이 아니라 마지막 축. keepdim이 없으면 평균이 (…, C)와 브로드캐스팅되지 않는다.</p></div>
+</div>
 
-<div class="t"><b class="n">TODO 8</b><code>FeedForward.__init__(<span class="vi">cfg</span>)</code> → <span class="vs">self.layers</span> 채움
+<div class="t" id="model-GELU-forward" data-fn="model.py::GELU.forward"><b class="n p">제공</b><code>GELU.forward(<span class="vi">x</span>)</code> → <span class="vo">같은 shape</span>
+<dl class="k">
+<dt>왜</dt><dd>Linear 두 개 사이에 비선형 함수가 없으면 둘이 선형 변환 하나와 같아진다.</dd>
+<dt>받음</dt><dd>← <span class="imp">FeedForward의 nn.Sequential 안에서</span></dd>
+<dt>단계</dt><dd>교재 4.3의 tanh 근사식. ReLU와 달리 음수 입력에도 작은 기울기가 남는다.</dd>
+<dt>돌려줌</dt><dd>같은 shape → Sequential의 두 번째 Linear</dd>
+</dl></div>
+
+<div class="t" id="model-FeedForward-init" data-fn="model.py::FeedForward.__init__"><b class="n">TODO 8</b><code>FeedForward.__init__(<span class="vi">cfg</span>)</code> → <span class="vs">self.layers</span> 채움
+<dl class="k">
+<dt>왜</dt><dd>attention은 섞기만 하고 토큰 하나를 비선형으로 바꾸지 않는다.</dd>
+<dt>받음</dt><dd><span class="vi">cfg</span> ← <a class="f" href="#model-TransformerBlock-init">TransformerBlock.__init__</a>, 노트북 Day 6 셀</dd>
+<dt>단계</dt><dd><span class="vi">cfg</span>["emb_dim"](<span class="vk">C</span>)를 읽어 Linear(<span class="vk">C</span>→<span class="vk">4C</span>) → GELU → Linear(<span class="vk">4C</span>→<span class="vk">C</span>)를 nn.Sequential로 <span class="vs">self.layers</span>에</dd>
+<dt>쓰는 곳</dt><dd><a class="f" href="#model-FeedForward-forward">FeedForward.forward</a>가 <span class="vs">self.layers</span>를 부르기만 한다.</dd>
+<dt>빠지면</dt><dd>GELU를 빼면 Linear 두 개가 선형 변환 하나와 같아진다. 이름이 <span class="vs">self.layers</span>가 아니면 forward가 못 찾는다.</dd>
+</dl>
 <div class="ex">(B, T, <span class="vk">64</span>) → Linear → (B, T, <span class="vk">256</span>) → GELU → Linear → (B, T, <span class="vk">64</span>)</div>
-<p>attention은 섞기만 하고 토큰 하나를 비선형으로 바꾸지 않는다. 그래서 <span class="vi">cfg</span>["emb_dim"](<span class="vk">C</span>)를 읽어 Linear(<span class="vk">C</span>→<span class="vk">4C</span>) → GELU → Linear(<span class="vk">4C</span>→<span class="vk">C</span>)를 nn.Sequential로 <span class="vs">self.layers</span>에 둔다. forward는 제공이고 <span class="vs">self.layers</span>를 부르기만 한다.</p>
-<p class="edge">GELU를 빼면 Linear 두 개가 선형 변환 하나와 같아진다. 이름이 <span class="vs">self.layers</span>가 아니면 forward가 못 찾는다.</p></div>
+</div>
 
-<div class="t"><b class="n">TODO 9</b><code>TransformerBlock.forward(<span class="vi">x</span>)</code> → <span class="vo">같은 shape</span>
+<div class="t" id="model-FeedForward-forward" data-fn="model.py::FeedForward.forward"><b class="n p">제공</b><code>FeedForward.forward(<span class="vi">x</span>)</code> → <span class="vo">같은 shape</span>
+<dl class="k">
+<dt>왜</dt><dd>TransformerBlock이 <code>self.ff(x)</code> 한 번으로 세 층을 지나게 한다.</dd>
+<dt>받음</dt><dd><span class="vi">x</span> (B, T, C) ← <span class="imp">TransformerBlock.forward의 self.ff(…)</span></dd>
+<dt>단계</dt><dd><code>self.layers(x)</code> <span class="imp">Sequential → Linear · GELU · Linear</span></dd>
+<dt>돌려줌</dt><dd>같은 shape → TransformerBlock이 drop_shortcut 뒤 shortcut과 더한다</dd>
+</dl></div>
+
+<div class="t" id="model-TransformerBlock-init" data-fn="model.py::TransformerBlock.__init__"><b class="n p">제공</b><code>TransformerBlock(<span class="vi">cfg</span>)</code> → <span class="vo">블록 객체</span>
+<dl class="k">
+<dt>왜</dt><dd>forward가 부를 부품 다섯 개를 정해진 이름(att, ff, norm1, norm2, drop_shortcut)으로 만들어 둔다. forward는 이 이름으로 부품을 부르고, model.py 머리말은 이 이름을 바꾸지 말라고 적는다.</dd>
+<dt>받음</dt><dd>← <a class="f" href="#model-GPTModel-init">GPTModel.__init__</a>이 <span class="vk">n_layers</span>번, 노트북 Day 6 셀</dd>
+<dt>단계</dt><dd><span class="vs">self.att</span> = <a class="f" href="#attn-MultiHeadAttention-init">MultiHeadAttention</a>(d_in = d_out = emb_dim), <span class="vs">self.ff</span> = <a class="f" href="#model-FeedForward-init">FeedForward</a>, <span class="vs">self.norm1</span> <span class="vs">self.norm2</span> = LayerNorm, <span class="vs">self.drop_shortcut</span> = Dropout(drop_rate)</dd>
+<dt>쓰는 곳</dt><dd><a class="f" href="#model-TransformerBlock-forward">forward</a>가 이 이름으로 부른다. finetune의 prepare_for_classification은 마지막 블록을 다시 학습 가능하게 만든다.</dd>
+</dl></div>
+
+<div class="t" id="model-TransformerBlock-forward" data-fn="model.py::TransformerBlock.forward"><b class="n">TODO 9</b><code>TransformerBlock.forward(<span class="vi">x</span>)</code> → <span class="vo">같은 shape</span>
+<dl class="k">
+<dt>왜</dt><dd>층을 쌓을수록 입력 정보가 흐려진다. 그래서 경로마다 들어가기 전 값을 보관했다가 경로 출력에 더한다(shortcut).</dd>
+<dt>받음</dt><dd><span class="vi">x</span> (B, T, C) ← <span class="imp">GPTModel.forward의 trf_blocks (Sequential이 블록을 차례로)</span></dd>
+<dt>단계</dt><dd>정규화(<span class="vs">self.norm1</span>, <span class="vs">self.norm2</span>)는 경로 맨 앞(pre-LN)이다. 아래 예시 순서.</dd>
+<dt>돌려줌</dt><dd>같은 shape → 다음 블록 또는 final_norm</dd>
+<dt>빠지면</dt><dd>shortcut을 빼도 shape는 같다. 두 경로 출력이 0이면 <span class="vo">출력</span> = <span class="vi">x</span>여야 한다.</dd>
+</dl>
 <div class="ex"><span class="vi">x</span> → [<span class="vs">self.norm1</span> → <span class="vs">self.att</span> → <span class="vs">self.drop_shortcut</span>] + <span class="vi">x</span>
   → [<span class="vs">self.norm2</span> → <span class="vs">self.ff</span> → <span class="vs">self.drop_shortcut</span>] + 그 값 → <span class="vo">출력</span></div>
-<p>층을 쌓을수록 입력 정보가 흐려진다. 그래서 경로마다 들어가기 전 값을 보관했다가 경로 출력에 더한다(shortcut). 정규화(<span class="vs">self.norm1</span>, <span class="vs">self.norm2</span>)는 경로 맨 앞(pre-LN)이다.</p>
-<p class="edge">shortcut을 빼도 shape는 같다. 두 경로 출력이 0이면 <span class="vo">출력</span> = <span class="vi">x</span>여야 한다.</p></div>
+</div>
 
-<h2>6. Day 7 조립·생성·loss — model.py, train.py</h2>
-<div class="t"><b class="n">TODO 10</b><code>GPTModel.forward(<span class="vi">in_idx</span>)</code> → <span class="vo">logits</span>
-<div class="ex"><span class="vi">(2, 4)</span> → <span class="vs">self.tok_emb</span> + <span class="vs">self.pos_emb</span> (2, 4, <span class="vk">64</span>) → <span class="vs">self.trf_blocks</span> → <span class="vs">self.final_norm</span> → <span class="vs">self.out_head</span> → <span class="vo">(2, 4, 300)</span></div>
-<p>ID 번호에는 뜻도 순서도 없다. 그래서 <span class="vs">self.tok_emb</span>로 꺼낸 토큰 벡터에 <span class="vs">self.pos_emb</span>로 꺼낸 위치 벡터(0..T−1)를 더하고, <span class="vs">self.drop_emb</span> → <span class="vs">self.trf_blocks</span> → <span class="vs">self.final_norm</span> → <span class="vs">self.out_head</span>를 지나 <span class="vo">logits</span>를 만든다.</p>
-<p class="edge">위치 번호는 <span class="vi">in_idx</span>와 같은 device에 만든다. T가 <span class="vk">32</span>를 넘으면 위치 칸이 없다.</p></div>
+<div class="t" id="model-GPTModel-init" data-fn="model.py::GPTModel.__init__"><b class="n p">제공</b><code>GPTModel(<span class="vi">cfg</span>)</code> → <span class="vo">모델 객체</span>
+<dl class="k">
+<dt>왜</dt><dd>ID를 벡터로 바꾸는 표, 블록 묶음, 점수로 바꾸는 출구가 한 객체에 있어야 학습·저장·불러오기가 한 번에 된다.</dd>
+<dt>받음</dt><dd><span class="vi">cfg</span> ← 노트북 Day 7 이후 여러 셀 (SMOKE·LIGHT·BASIC_CONFIG). 만든 뒤 <code>.to(DEVICE)</code></dd>
+<dt>단계</dt><dd><span class="vs">self.tok_emb</span> (<span class="vk">V</span> × <span class="vk">C</span>), <span class="vs">self.pos_emb</span> (<span class="vk">context_length</span> × <span class="vk">C</span>), <span class="vs">self.drop_emb</span>, <span class="vs">self.trf_blocks</span> (TransformerBlock × <span class="vk">n_layers</span>), <span class="vs">self.final_norm</span>, <span class="vs">self.out_head</span> (<span class="vk">C</span> → <span class="vk">V</span>, bias 없음)</dd>
+<dt>쓰는 곳</dt><dd>이 속성 이름을 prepare_for_classification(out_head 교체), generate_and_print_sample·classify_review(<code>pos_emb.weight.shape[0]</code>), shape_trace가 직접 읽는다.</dd>
+</dl></div>
 
-<div class="t"><b class="n">TODO 11</b><code>generate_text_simple(<span class="vi">model</span>, <span class="vi">idx</span>, <span class="vk">max_new_tokens</span>, <span class="vk">context_size</span>)</code> → <span class="vo">늘어난 idx</span>
+<div class="t" id="model-GPTModel-forward" data-fn="model.py::GPTModel.forward"><b class="n">TODO 10</b><code>GPTModel.forward(<span class="vi">in_idx</span>)</code> → <span class="vo">logits</span>
+<dl class="k">
+<dt>왜</dt><dd>ID 번호에는 뜻도 순서도 없다. 그래서 토큰 벡터에 위치 벡터를 더한 뒤 블록을 통과시켜 다음 토큰 점수를 낸다.</dd>
+<dt>받음</dt><dd><span class="vi">in_idx</span> (B, T) ← <span class="imp">model(x)</span>: <a class="f" href="#train-calc_loss_batch">calc_loss_batch</a>, <a class="f" href="#model-generate_text_simple">generate_text_simple</a>, <a class="f" href="#train-generate">generate</a>, <a class="f" href="#finetune-last_token_logits">last_token_logits</a>, 노트북</dd>
+<dt>단계</dt><dd><span class="vs">self.tok_emb</span>로 꺼낸 토큰 벡터에 <span class="vs">self.pos_emb</span>로 꺼낸 위치 벡터(<span class="must">0..T−1, in_idx와 같은 device</span>)를 더하고, <span class="vs">self.drop_emb</span> → <span class="vs">self.trf_blocks</span> → <span class="vs">self.final_norm</span> → <span class="vs">self.out_head</span></dd>
+<dt>돌려줌</dt><dd><span class="vo">logits</span> (B, T, <span class="vk">V</span>). softmax 전 점수</dd>
+<dt>쓰는 곳</dt><dd>loss(calc_loss_batch), 다음 토큰 고르기(generate_text_simple), 분류(last_token_logits)</dd>
+<dt>빠지면</dt><dd>위치 표에 토큰 ID를 넣으면 <code>IndexError: index out of range in self</code>(관측, 위치 표는 0~31). 위치를 T가 아니라 B개로 만들면 <code>RuntimeError: The size of tensor a (4) must match the size of tensor b (2) at non-singleton dimension 1</code>(관측). T가 <span class="vk">32</span>를 넘으면 위치 칸이 없다.</dd>
+</dl>
+<div class="ex"><span class="vi">in_idx (2, 4)</span> → <span class="vs">self.tok_emb</span>(ID) (2, 4, <span class="vk">64</span>) + <span class="vs">self.pos_emb</span>(위치 0..3) (4, <span class="vk">64</span>) → <span class="vs">self.drop_emb</span> → <span class="vs">self.trf_blocks</span> → <span class="vs">self.final_norm</span> → <span class="vs">self.out_head</span> → <span class="vo">(2, 4, 300)</span></div>
+<div class="pv">
+<div class="hd">같은 토큰 7이 자리 0과 자리 1에 있을 때 (seed 0, SMOKE 설정, eval 상태, 64칸 중 앞 3칸, 관측)</div>
+<div class="row"><span class="c in">−1.2</span><span class="c in">−0.03</span><span class="c in">1.8</span><span class="sp"></span><span class="c in">−1.2</span><span class="c in">−0.03</span><span class="c in">1.8</span><span class="lb">tok_emb: 자리 0 | 자리 1 같음</span></div>
+<div class="row"><span class="c g0">1.98</span><span class="c g0">−1.25</span><span class="c g0">1.91</span><span class="sp"></span><span class="c g1">−0.51</span><span class="c g1">−1.01</span><span class="c g1">−1.46</span><span class="lb">pos_emb: 0번 줄 | 1번 줄</span></div>
+<div class="row"><span class="c on">0.78</span><span class="c on">−1.28</span><span class="c on">3.71</span><span class="sp"></span><span class="c on">−1.71</span><span class="c on">−1.04</span><span class="c on">0.34</span><span class="lb">더한 값: 이제 다름</span></div>
+</div></div>
+
+<div class="t" id="model-generate_text_simple" data-fn="model.py::generate_text_simple"><b class="n">TODO 11</b><code>generate_text_simple(<span class="vi">model</span>, <span class="vi">idx</span>, <span class="vk">max_new_tokens</span>, <span class="vk">context_size</span>)</code> → <span class="vo">늘어난 idx</span>
+<dl class="k">
+<dt>왜</dt><dd>모델은 다음 토큰 점수만 낸다. 글을 이어 쓰려면 고르고 붙이기를 반복해야 한다.</dd>
+<dt>받음</dt><dd>← <a class="f" href="#train-generate_and_print_sample">generate_and_print_sample</a>: <span class="vk">max_new_tokens 50</span>, context_size = <code>pos_emb.weight.shape[0]</code>. ← 노트북 검증 4: <span class="vk">40</span>, context_length</dd>
+<dt>단계</dt><dd><span class="must">torch.no_grad()</span> 안에서 <span class="vi">idx</span>의 <span class="must">뒤쪽 context_size개만</span> <span class="vi">model</span>에 넣고 → 마지막 위치 점수 1등을 <span class="must">(B, 1)</span>로 골라 → 뒤에 붙이기를 <span class="vk">max_new_tokens</span>번 반복</dd>
+<dt>돌려줌</dt><dd><span class="vo">(B, T + max_new_tokens)</span> → <a class="f" href="#train-token_ids_to_text">token_ids_to_text</a>가 글로</dd>
+<dt>빠지면</dt><dd>(B,)로 줄면 붙일 수 없다. 자르지 않으면 위치 embedding 범위를 넘는다. (참고: temperature·top_k 확장판은 train.py의 generate)</dd>
+</dl>
 <div class="ex"><span class="vi">idx (1, 4)</span>, <span class="vk">max_new_tokens 5</span> → <span class="vo">(1, 9)</span></div>
 <div class="pv">
 <div class="row"><span class="c in">a</span><span class="c in">b</span><span class="c in">c</span><span class="c in">d</span><span class="c new">+1</span><span class="lb">1회: 마지막 위치 점수 1등을 붙임</span></div>
 <div class="row"><span class="c in">a</span><span class="c in">b</span><span class="c in">c</span><span class="c in">d</span><span class="c new">+1</span><span class="c new">+2</span><span class="lb">2회: 늘어난 idx를 다시 넣음 … 5회까지</span></div>
-</div>
-<p>모델은 다음 토큰 점수만 낸다. 그래서 <code>torch.no_grad()</code> 안에서 <span class="vi">idx</span>의 뒤쪽 <span class="vk">context_size</span>개만 <span class="vi">model</span>에 넣고 → 마지막 위치 점수 1등을 (B, 1)로 골라 → 뒤에 붙이기를 <span class="vk">max_new_tokens</span>번 반복한다.</p>
-<p class="edge">(B,)로 줄면 붙일 수 없다. 자르지 않으면 위치 embedding 범위를 넘는다.</p></div>
+</div></div>
 
-<div class="t"><b class="n">TODO 12</b><code>calc_loss_batch(<span class="vi">input_batch</span>, <span class="vi">target_batch</span>, <span class="vi">model</span>, <span class="vi">device</span>)</code> → <span class="vo">loss</span>
+<h2 id="s-train">8. train.py 사전 학습</h2>
+<p>모델이 틀린 정도(loss)를 줄이는 쪽으로 가중치를 고치는 반복, 그 중간 점검(평가·생성), 저장을 맡는다. 노트북은 이 파일에서 train_model_simple 하나를 부르면 아래 함수들이 차례로 돈다.</p>
+
+<div class="t" id="train-text_to_token_ids" data-fn="train.py::text_to_token_ids"><b class="n p">제공</b><code>text_to_token_ids(<span class="vi">text</span>, <span class="vi">tokenizer</span>)</code> → <span class="vo">(1, T)</span>
+<dl class="k">
+<dt>왜</dt><dd>모델은 (B, T)를 받는데 글 하나를 encode하면 배치 축이 없는 목록이다.</dd>
+<dt>받음</dt><dd>← <a class="f" href="#train-generate_and_print_sample">generate_and_print_sample</a>, 노트북 검증 4·마무리·심화 ('이 영화는')</dd>
+<dt>단계</dt><dd><a class="f" href="#bpe-BPETokenizer-encode">encode</a> → 텐서 → <span class="must">unsqueeze(0)</span></dd>
+<dt>돌려줌</dt><dd><span class="vo">(1, T)</span> → 호출한 쪽이 <code>.to(device)</code> 뒤 generate_text_simple·generate의 <span class="vi">idx</span>로</dd>
+</dl></div>
+
+<div class="t" id="train-token_ids_to_text" data-fn="train.py::token_ids_to_text"><b class="n p">제공</b><code>token_ids_to_text(<span class="vi">token_ids</span>, <span class="vi">tokenizer</span>)</code> → <span class="vo">str</span>
+<dl class="k">
+<dt>왜</dt><dd>생성 결과 (1, T) 텐서를 사람이 읽는 글로 되돌려야 한다.</dd>
+<dt>받음</dt><dd><span class="vi">token_ids</span> (1, T) ← generate_and_print_sample, 노트북 검증 4·마무리·심화</dd>
+<dt>단계</dt><dd><span class="must">squeeze(0)</span>로 배치 축 제거 → 파이썬 목록 → <a class="f" href="#bpe-BPETokenizer-decode">decode</a></dd>
+<dt>돌려줌</dt><dd><span class="vo">str</span> → print</dd>
+</dl></div>
+
+<div class="t" id="train-calc_loss_batch" data-fn="train.py::calc_loss_batch"><b class="n">TODO 12</b><code>calc_loss_batch(<span class="vi">input_batch</span>, <span class="vi">target_batch</span>, <span class="vi">model</span>, <span class="vi">device</span>)</code> → <span class="vo">loss</span>
+<dl class="k">
+<dt>왜</dt><dd>backward를 부르려면 틀린 정도가 숫자 하나여야 한다.</dd>
+<dt>받음</dt><dd><span class="vi">input_batch</span>·<span class="vi">target_batch</span> (B, T) ← <a class="f" href="#train-train_model_simple">train_model_simple</a>(train_loader에서), <a class="f" href="#train-calc_loss_loader">calc_loss_loader</a>, 노트북 검증 1·2</dd>
+<dt>단계</dt><dd><span class="must">.to(device)</span>(제공 줄) → <span class="vi">model</span>로 logits (B, T, <span class="vk">V</span>) → (B·T, <span class="vk">V</span>)와 (B·T,)로 펼쳐 cross entropy에 넘김</dd>
+<dt>돌려줌</dt><dd><span class="vo">loss</span>: 원소 1개 텐서</dd>
+<dt>쓰는 곳</dt><dd>train_model_simple → <code>loss.backward()</code> → <code>optimizer.step()</code>. calc_loss_loader → <code>.item()</code>을 더해 평균.</dd>
+<dt>빠지면</dt><dd>softmax는 직접 하지 않는다. 펼치지 않고 넘기면 <code>RuntimeError: Expected target size [2, 4], got [2, 3]</code>(관측, (2, 3, 4) 예시). logits를 그대로 돌려주면 calc_loss_loader의 .item()에서 RuntimeError(관측). <code>train.py</code>는 <code>F</code>를 import하지 않아서 <code>F.cross_entropy</code>로 쓰면 NameError(도출, 미실행).</dd>
+</dl>
 <div class="ex">학습 전 모든 점수가 같을 때, <span class="vk">V = 300</span> → <span class="vo">loss = ln 300 = 5.704</span></div>
-<p>backward를 부르려면 틀린 정도가 숫자 하나여야 한다. 그래서 <span class="vi">input_batch</span>·<span class="vi">target_batch</span>를 <span class="vi">device</span>로 옮기고 → <span class="vi">model</span>로 logits (B, T, <span class="vk">V</span>) → (B·T, <span class="vk">V</span>)와 (B·T,)로 펼쳐 cross entropy에 넘겨 <span class="vo">loss</span>를 얻는다.</p>
-<p class="edge">softmax는 직접 하지 않는다. <code>train.py</code>는 <code>F</code>를 import하지 않아서 <code>F.cross_entropy</code>로 쓰면 NameError(도출, 미실행).</p></div>
+</div>
 
-<h2>7. Day 8 분류 — finetune.py</h2>
-<div class="t"><b class="n">TODO 13</b><code>prepare_for_classification(<span class="vi">model</span>, <span class="vk">num_classes=2</span>)</code> → <span class="vo">바뀐 model</span>
+<div class="t" id="train-calc_loss_loader" data-fn="train.py::calc_loss_loader"><b class="n p">제공</b><code>calc_loss_loader(<span class="vi">data_loader</span>, <span class="vi">model</span>, <span class="vi">device</span>, <span class="vk">num_batches=None</span>)</code> → <span class="vo">float</span>
+<dl class="k">
+<dt>왜</dt><dd>배치 하나의 loss는 배치마다 흔들린다. 그래서 여러 배치를 평균 낸다.</dd>
+<dt>받음</dt><dd>← <a class="f" href="#train-evaluate_model">evaluate_model</a>이 train·val loader와 num_batches = <span class="vk">eval_iter</span>를 넘김</dd>
+<dt>단계</dt><dd><span class="must">빈 loader면 nan</span> → num_batches = min(요청, 전체) → 앞에서부터 그 수만큼 <a class="f" href="#train-calc_loss_batch">calc_loss_batch</a> → <code>.item()</code>을 더함 → num_batches로 나눔</dd>
+<dt>돌려줌</dt><dd><span class="vo">float</span> 평균 loss</dd>
+<dt>쓰는 곳</dt><dd><a class="f" href="#train-evaluate_model">evaluate_model</a>이 train_loss·val_loss로 받는다. val loader가 비면 nan이 그대로 출력 줄에 찍힌다.</dd>
+</dl></div>
+
+<div class="t" id="train-evaluate_model" data-fn="train.py::evaluate_model"><b class="n p">제공</b><code>evaluate_model(<span class="vi">model</span>, <span class="vi">train_loader</span>, <span class="vi">val_loader</span>, <span class="vi">device</span>, <span class="vk">eval_iter</span>)</code> → <span class="vo">(train_loss, val_loss)</span>
+<dl class="k">
+<dt>왜</dt><dd>학습에 쓰지 않은 글(val)의 loss를 같은 조건으로 재야 외우기만 하는지(과적합) 알 수 있다.</dd>
+<dt>받음</dt><dd>← <a class="f" href="#train-train_model_simple">train_model_simple</a>이 <span class="vk">eval_freq</span> step마다</dd>
+<dt>단계</dt><dd><span class="must">model.eval()</span> (dropout 끔) → <span class="must">torch.no_grad()</span> → <a class="f" href="#train-calc_loss_loader">calc_loss_loader</a> × 2 → <span class="must">model.train()</span> (되돌림)</dd>
+<dt>돌려줌</dt><dd><span class="vo">(train_loss, val_loss)</span> → train_model_simple이 목록에 쌓고 print</dd>
+</dl></div>
+
+<div class="t" id="train-generate_and_print_sample" data-fn="train.py::generate_and_print_sample"><b class="n p">제공</b><code>generate_and_print_sample(<span class="vi">model</span>, <span class="vi">tokenizer</span>, <span class="vi">device</span>, <span class="vi">start_context</span>)</code> → <span class="vo">없음</span> (print)
+<dl class="k">
+<dt>왜</dt><dd>loss 숫자만으로는 모델이 무엇을 배웠는지 보이지 않는다. 그래서 epoch마다 이어 쓴 글을 출력한다.</dd>
+<dt>받음</dt><dd>← <a class="f" href="#train-train_model_simple">train_model_simple</a>이 epoch 끝마다. 노트북은 start_context = '이 영화는'</dd>
+<dt>단계</dt><dd><span class="must">model.eval()</span> → context_size = <code>model.pos_emb.weight.shape[0]</code> (설정이 아니라 모델에서 읽음) → <a class="f" href="#train-text_to_token_ids">text_to_token_ids</a> → <code>.to(device)</code> → no_grad 안에서 <a class="f" href="#model-generate_text_simple">generate_text_simple</a>(<span class="vk">50</span>개) → <a class="f" href="#train-token_ids_to_text">token_ids_to_text</a> → 줄바꿈을 공백으로 바꿔 print → <span class="must">model.train()</span></dd>
+<dt>돌려줌</dt><dd>없음. 출력 한 줄만 남기고, 학습 상태로 되돌린 모델로 다음 epoch가 이어진다.</dd>
+</dl></div>
+
+<div class="t" id="train-train_model_simple" data-fn="train.py::train_model_simple"><b class="n p">제공</b><code>train_model_simple(<span class="vi">model</span>, <span class="vi">train_loader</span>, <span class="vi">val_loader</span>, <span class="vi">optimizer</span>, <span class="vi">device</span>, <span class="vk">num_epochs</span>, <span class="vk">eval_freq</span>, <span class="vk">eval_iter</span>, <span class="vi">start_context</span>, <span class="vi">tokenizer</span>, <span class="vk">grad_clip=None</span>, <span class="vi">ckpt_path=None</span>)</code> → <span class="vo">(train_losses, val_losses, track_tokens_seen)</span>
+<dl class="k">
+<dt>왜</dt><dd>가중치를 한 번 고쳐서는 loss가 거의 줄지 않는다. 그래서 배치마다 고치기를 반복한다.</dd>
+<dt>받음</dt><dd>← 노트북 검증 3·Light·Basic. loader는 create_dataloader_v1, optimizer는 노트북의 AdamW, 숫자는 _TRAIN 설정</dd>
+<dt>단계</dt><dd>epoch마다 <span class="must">model.train()</span> → 배치마다 <ol>
+<li><span class="must">optimizer.zero_grad()</span> (이전 step의 gradient 지움)</li>
+<li><a class="f" href="#train-calc_loss_batch">calc_loss_batch</a> → <code>loss.backward()</code></li>
+<li>grad_clip이 있으면 <code>clip_grad_norm_</code></li>
+<li><code>optimizer.step()</code> → tokens_seen += 입력 원소 수, global_step + 1</li>
+<li>global_step % <span class="vk">eval_freq</span> == 0이면 <a class="f" href="#train-evaluate_model">evaluate_model</a> → 목록에 쌓고 <code>Ep … Train loss … Val loss …</code> 출력</li>
+</ol>epoch 끝: <a class="f" href="#train-generate_and_print_sample">generate_and_print_sample</a> → ckpt_path가 있으면 <a class="f" href="#train-save_checkpoint">save_checkpoint</a></dd>
+<dt>돌려줌</dt><dd>세 목록 → 노트북이 <a class="f" href="#train-plot_losses">plot_losses</a>와 마무리 요약에 씀</dd>
+<dt>빠지면</dt><dd>zero_grad가 없으면 이전 배치의 gradient가 쌓인다 (PyTorch 동작에서 도출).</dd>
+</dl></div>
+
+<div class="t" id="train-generate" data-fn="train.py::generate"><b class="n p">제공</b><code>generate(<span class="vi">model</span>, <span class="vi">idx</span>, <span class="vk">max_new_tokens</span>, <span class="vk">context_size</span>, <span class="vk">temperature=0.0</span>, <span class="vk">top_k=None</span>, <span class="vk">eos_id=None</span>)</code> → <span class="vo">늘어난 idx</span>
+<dl class="k">
+<dt>왜</dt><dd>항상 1등만 고르면 같은 말이 되풀이된다. 그래서 고르는 방식을 바꿀 수 있게 한다.</dd>
+<dt>받음</dt><dd>← 노트북 마무리 셀(temperature 0), 선택 심화 셀</dd>
+<dt>단계</dt><dd>generate_text_simple과 같은 틀(자르기 → model → 마지막 위치) + top_k면 k등 아래 점수를 −∞ → temperature &gt; 0이면 나눈 뒤 softmax → 확률대로 하나 뽑기, 0이면 1등 → eos_id가 모두 나오면 멈춤</dd>
+<dt>돌려줌</dt><dd><span class="vo">(B, T + n)</span>. eos로 멈추면 더 짧다</dd>
+<dt>쓰는 곳</dt><dd>노트북이 <a class="f" href="#train-token_ids_to_text">token_ids_to_text</a>로 글로 바꿔 print한다.</dd>
+</dl></div>
+
+<div class="t" id="train-plot_losses" data-fn="train.py::plot_losses"><b class="n p">제공</b><code>plot_losses(<span class="vi">epochs_seen</span>, <span class="vi">tokens_seen</span>, <span class="vi">train_losses</span>, <span class="vi">val_losses</span>, <span class="vi">path=None</span>)</code> → <span class="vo">fig</span>
+<dl class="k">
+<dt>왜</dt><dd>loss 숫자 목록만으로는 줄어드는 추세와 train·val 사이가 벌어지는지가 한눈에 보이지 않는다.</dd>
+<dt>받음</dt><dd>← 노트북 검증 3·Light·Basic: train_model_simple이 돌려준 목록</dd>
+<dt>단계</dt><dd>x축 epoch에 train·val 두 선 → 위쪽 x축에 tokens seen → path가 있으면 그림 파일로 저장</dd>
+<dt>돌려줌</dt><dd><span class="vo">fig</span>. 노트북은 줄 끝에 <code>;</code>를 붙여 받지 않고, 그림과 <code>data/loss_*.png</code> 파일만 남긴다.</dd>
+</dl></div>
+
+<div class="t" id="train-save_checkpoint" data-fn="train.py::save_checkpoint"><b class="n p">제공</b><code>save_checkpoint(<span class="vi">model</span>, <span class="vi">optimizer</span>, <span class="vi">path</span>)</code> → <span class="vo">없음</span> (파일)
+<dl class="k">
+<dt>왜</dt><dd>Day 8 분류는 사전 학습이 끝난 가중치에서 시작한다. 그래서 학습 결과를 파일로 남긴다.</dd>
+<dt>받음</dt><dd>← <a class="f" href="#train-train_model_simple">train_model_simple</a>(ckpt_path가 있을 때 epoch마다), 노트북 검증 3(<code>data/smoke_ckpt.pth</code>)</dd>
+<dt>단계</dt><dd>{model_state_dict, optimizer_state_dict(없으면 None)} → torch.save</dd>
+<dt>쓰는 곳</dt><dd><a class="f" href="#train-load_checkpoint">load_checkpoint</a>가 읽는다.</dd>
+</dl></div>
+
+<div class="t" id="train-load_checkpoint" data-fn="train.py::load_checkpoint"><b class="n p">제공</b><code>load_checkpoint(<span class="vi">model</span>, <span class="vi">optimizer</span>, <span class="vi">path</span>, <span class="vi">device</span>)</code> → <span class="vo">model</span>
+<dl class="k">
+<dt>왜</dt><dd>새로 만든 GPTModel은 무작위 가중치라, 사전 학습 결과를 파일에서 다시 넣어야 분류를 그 위에서 시작할 수 있다.</dd>
+<dt>받음</dt><dd>← 노트북 Day 8 셀: 새로 만든 빈 GPTModel, optimizer = None</dd>
+<dt>단계</dt><dd>torch.load(map_location=device, weights_only=True) → <code>model.load_state_dict</code> → optimizer가 있고 저장돼 있으면 함께</dd>
+<dt>돌려줌</dt><dd>같은 <span class="vo">model</span> 객체(안을 고친 것). 노트북은 돌려준 값을 받지 않고 넘긴 객체를 그대로 쓴다.</dd>
+<dt>쓰는 곳</dt><dd>채워진 모델이 prepare_for_classification으로 간다.</dd>
+</dl></div>
+
+<h2 id="s-finetune">9. finetune.py 분류 미세 조정</h2>
+<p>사전 학습한 모델은 다음 토큰 점수(V칸)를 낸다. 리뷰 긍정·부정(2칸)에 쓰려면 출력층을 바꾸고, 오른쪽에 pad가 붙은 문장에서 읽을 위치를 골라야 한다. loss·평가 함수는 train.py와 이름이 같지만 <a class="f" href="#finetune-last_token_logits">last_token_logits</a>를 거치고 <span class="vi">pad_token_id</span>를 받는다.</p>
+
+<div class="t" id="finetune-make_sentiment_dataset" data-fn="finetune.py::make_sentiment_dataset"><b class="n p">제공</b><code>make_sentiment_dataset(<span class="vi">train_tsv_path</span>, <span class="vi">test_tsv_path=None</span>, <span class="vk">val_ratio=0.08</span>, <span class="vk">seed=42</span>, <span class="vi">output_dir=None</span>)</code> → <span class="vo">(train, val, test)</span>
+<dl class="k">
+<dt>왜</dt><dd>NSMC 원본 TSV를 {"text", "label"} 목록으로 바꾸고 train·val·test로 나눈다.</dd>
+<dt>단계</dt><dd>안쪽 함수 <code>read</code>: 첫 줄(머리) 건너뜀 → 탭 칸이 3개 미만, 빈 글, 라벨이 0·1이 아니면 버림 → seed로 섞음 → 앞 <span class="vk">8%</span>를 val → output_dir가 있으면 jsonl 세 개 저장</dd>
+<dt>쓰는 곳</dt><dd>src·노트북에서 부르는 곳 없음. 노트북이 읽는 <code>data/nsmc_sentiment_*.jsonl</code>은 <code>download_data.py</code>의 prepare_data가 만든다.</dd>
+</dl></div>
+
+<div class="t" id="finetune-load_sentiment_jsonl" data-fn="finetune.py::load_sentiment_jsonl"><b class="n p">제공</b><code>load_sentiment_jsonl(<span class="vi">path</span>, <span class="vk">limit=None</span>)</code> → <span class="vo">list[dict]</span>
+<dl class="k">
+<dt>왜</dt><dd>prepare_data가 만든 jsonl 파일을 Dataset이 받을 dict 목록으로 읽어야 한다. limit로 실험 크기를 줄인다.</dd>
+<dt>받음</dt><dd>← 노트북 Day 8의 sentiment_loaders: train·val 파일, limit = n_train·n_val</dd>
+<dt>단계</dt><dd>빈 줄 건너뛰며 한 줄씩 JSON → limit개에서 멈춤</dd>
+<dt>쓰는 곳</dt><dd><a class="f" href="#finetune-NSMCDataset-init">NSMCDataset</a>의 rows, show_predictions의 예시 리뷰</dd>
+</dl></div>
+
+<div class="t" id="finetune-NSMCDataset-init" data-fn="finetune.py::NSMCDataset.__init__"><b class="n p">제공</b><code>NSMCDataset(<span class="vi">rows</span>, <span class="vi">tokenizer</span>, <span class="vk">max_length=None</span>, <span class="vi">pad_token_id=0</span>)</code> → <span class="vo">Dataset</span>
+<dl class="k">
+<dt>왜</dt><dd>리뷰마다 길이가 달라 그대로는 (B, T)로 쌓을 수 없다.</dd>
+<dt>받음</dt><dd>← 노트북 Day 8: max_length = context_length, pad_token_id = get_pad_id()</dd>
+<dt>단계</dt><dd>리뷰마다 <a class="f" href="#bpe-BPETokenizer-encode">encode</a> → max_length가 없으면 가장 긴 길이(<a class="f" href="#finetune-NSMCDataset-_longest_encoded_length">_longest_encoded_length</a>), 있으면 <span class="must">그 길이로 자름</span> → <span class="must">오른쪽에 pad를 붙여 길이를 맞춤</span></dd>
+<dt>돌려줌</dt><dd>Dataset 객체 (encode·pad를 미리 끝낸 목록을 들고 있음)</dd>
+<dt>쓰는 곳</dt><dd>노트북 sentiment_loaders의 <span class="imp">DataLoader</span>: train은 batch 16, shuffle, drop_last. val은 batch 64, 섞지 않음</dd>
+<dt>빠지면</dt><dd>max_length가 context_length보다 크면 위치 표(context_length개)를 넘는다 (finetune.py 머리말).</dd>
+</dl></div>
+
+<div class="t" id="finetune-NSMCDataset-getitem" data-fn="finetune.py::NSMCDataset.__getitem__"><b class="n p">제공</b><code>__getitem__(<span class="vi">index</span>)</code> → <span class="vo">(ID (T,), label ())</span>
+<dl class="k">
+<dt>왜</dt><dd>DataLoader는 번호로 한 개씩 꺼낸다. 그래서 리뷰 한 개를 텐서 두 개로 내주는 함수가 있어야 한다.</dd>
+<dt>단계</dt><dd>미리 encode·pad한 ID 목록과 label을 각각 <code>dtype=torch.long</code> 텐서로 만든다 (Embedding과 cross entropy 정답은 정수를 받는다).</dd>
+<dt>쓰는 곳</dt><dd><span class="imp">DataLoader</span>가 쌓아 (B, T)와 (B,)로 → train_classifier_simple, calc_accuracy_loader</dd>
+</dl></div>
+
+<div class="t" id="finetune-NSMCDataset-len" data-fn="finetune.py::NSMCDataset.__len__"><b class="n p">제공</b><code>__len__()</code> → <span class="vo">리뷰 수</span>
+<dl class="k">
+<dt>왜</dt><dd>DataLoader가 몇 번 꺼내야 하는지 알아야 묶음을 나눌 수 있다.</dd>
+<dt>쓰는 곳</dt><dd><span class="imp">DataLoader</span>가 묶음 수를 셀 때</dd>
+</dl></div>
+
+<div class="t" id="finetune-NSMCDataset-_longest_encoded_length" data-fn="finetune.py::NSMCDataset._longest_encoded_length"><b class="n p">제공</b><code>_longest_encoded_length()</code> → <span class="vo">int</span>
+<dl class="k">
+<dt>왜</dt><dd>max_length를 주지 않았을 때 모든 리뷰가 잘리지 않는 가장 짧은 길이를 정해야 한다.</dd>
+<dt>단계</dt><dd>encode한 길이 중 최대. 리뷰가 없으면 1</dd>
+<dt>쓰는 곳</dt><dd>__init__에 max_length가 없을 때만. 노트북 Day 8은 max_length를 넘겨서 이 경로를 쓰지 않는다.</dd>
+</dl></div>
+
+<div class="t" id="finetune-prepare_for_classification" data-fn="finetune.py::prepare_for_classification"><b class="n">TODO 13</b><code>prepare_for_classification(<span class="vi">model</span>, <span class="vk">num_classes=2</span>)</code> → <span class="vo">바뀐 model</span>
+<dl class="k">
+<dt>왜</dt><dd>V칸 출력은 2칸 분류에 못 쓰고, 전체를 다시 학습하면 사전 학습 내용이 흐트러진다.</dd>
+<dt>받음</dt><dd><span class="vi">model</span> ← 노트북 run_sentiment: load_checkpoint로 채운 backbone</dd>
+<dt>단계</dt><dd>전부 얼리기(requires_grad False) → <span class="vs">model.out_head</span> 교체 → 마지막 <span class="vs">model.trf_blocks</span>와 <span class="vs">model.final_norm</span>만 다시 학습 가능</dd>
+<dt>돌려줌</dt><dd><span class="vo">바뀐 model</span> → <code>.to(DEVICE)</code> → AdamW → <a class="f" href="#finetune-train_classifier_simple">train_classifier_simple</a>. 노트북은 <a class="f" href="#utils-count_parameters">count_parameters</a>로 학습되는 수가 줄었는지 출력</dd>
+<dt>빠지면</dt><dd>순서가 바뀌면 새 <span class="vs">model.out_head</span>까지 얼어 학습되지 않는다. 교체 뒤에는 생성(TODO 11)을 못 쓴다.</dd>
+</dl>
 <div class="ex"><span class="vs">model.out_head</span> (<span class="vk">64</span> → <span class="vk">300</span>) → (<span class="vk">64</span> → <span class="vk">2</span>)</div>
-<p>V칸 출력은 2칸 분류에 못 쓰고, 전체를 다시 학습하면 사전 학습 내용이 흐트러진다. 그래서 전부 얼리기(requires_grad False) → <span class="vs">model.out_head</span> 교체 → 마지막 <span class="vs">model.trf_blocks</span>와 <span class="vs">model.final_norm</span>만 다시 학습 가능.</p>
-<p class="edge">순서가 바뀌면 새 <span class="vs">model.out_head</span>까지 얼어 학습되지 않는다. 교체 뒤에는 생성(TODO 11)을 못 쓴다.</p></div>
+</div>
 
-<div class="t"><b class="n">TODO 14</b><code>last_token_logits(<span class="vi">model</span>, <span class="vi">input_batch</span>, <span class="vk">pad_token_id=0</span>)</code> → <span class="vo">(B, num_classes)</span>
+<div class="t" id="finetune-last_token_logits" data-fn="finetune.py::last_token_logits"><b class="n">TODO 14</b><code>last_token_logits(<span class="vi">model</span>, <span class="vi">input_batch</span>, <span class="vk">pad_token_id=0</span>)</code> → <span class="vo">(B, num_classes)</span>
+<dl class="k">
+<dt>왜</dt><dd>causal이라 문장 전체를 본 위치는 마지막 유효 토큰 하나다.</dd>
+<dt>받음</dt><dd>← <a class="f" href="#finetune-calc_loss_batch">calc_loss_batch</a>(finetune), <a class="f" href="#finetune-calc_accuracy_loader">calc_accuracy_loader</a>, <a class="f" href="#finetune-classify_review">classify_review</a>, 노트북 Day 8 pad 길이 비교 셀</dd>
+<dt>단계</dt><dd><span class="vi">model</span> 출력 (B, T, num_classes) → 샘플마다 <span class="vk">pad_token_id</span>가 아닌 마지막 위치 (B,) → 그 줄만 꺼내기</dd>
+<dt>돌려줌</dt><dd><span class="vo">(B, num_classes)</span> → loss, argmax</dd>
+<dt>빠지면</dt><dd>항상 −1을 읽으면 첫 줄에서 pad(위치 4)를 읽어, pad 길이에 따라 결과가 바뀐다.</dd>
+</dl>
 <div class="pv">
 <div class="hd">점선 = pad. 분홍 = 읽을 위치</div>
 <div class="row"><span class="c in">5</span><span class="c in">8</span><span class="c on">2</span><span class="c off">0</span><span class="c off">0</span><span class="lb">→ 위치 2</span></div>
 <div class="row"><span class="c on">7</span><span class="c off">0</span><span class="c off">0</span><span class="c off">0</span><span class="c off">0</span><span class="lb">→ 위치 0</span></div>
 <div class="row"><span class="c on">0</span><span class="c off">0</span><span class="c off">0</span><span class="c off">0</span><span class="c off">0</span><span class="lb">→ 위치 0 (모두 pad면 0, docstring 규칙)</span></div>
-</div>
-<p>causal이라 문장 전체를 본 위치는 마지막 유효 토큰 하나다. 그래서 샘플마다 <span class="vk">pad_token_id</span>가 아닌 마지막 위치를 찾아 그 줄만 꺼내 <span class="vo">(B, num_classes)</span>를 만든다.</p>
-<p class="edge">항상 −1을 읽으면 첫 줄에서 pad(위치 4)를 읽어, pad 길이에 따라 결과가 바뀐다.</p></div>
+</div></div>
 
-<h2>8. 다 채우면: 처음부터 끝까지 이어지는 동작</h2>
+<div class="t" id="finetune-calc_accuracy_loader" data-fn="finetune.py::calc_accuracy_loader"><b class="n p">제공</b><code>calc_accuracy_loader(<span class="vi">data_loader</span>, <span class="vi">model</span>, <span class="vi">device</span>, <span class="vk">num_batches=None</span>, <span class="vi">pad_token_id=0</span>)</code> → <span class="vo">0~1</span>
+<dl class="k">
+<dt>왜</dt><dd>loss가 줄어도 실제로 몇 개를 맞히는지는 따로 세야 보인다.</dd>
+<dt>받음</dt><dd>← <a class="f" href="#finetune-train_classifier_simple">train_classifier_simple</a>이 epoch 끝마다 train·val, num_batches = eval_iter</dd>
+<dt>단계</dt><dd><span class="must">model.eval()</span> → 배치마다 <span class="must">.to(device)</span> → no_grad 안에서 <a class="f" href="#finetune-last_token_logits">last_token_logits</a> → 마지막 축 argmax → 정답과 같은 수를 셈 → <span class="must">맞힌 수 ÷ max(전체, 1)</span></dd>
+<dt>돌려줌</dt><dd>맞힌 비율(accuracy) → ×100 해서 % 출력</dd>
+<dt>빠지면</dt><dd>model.train()으로 되돌리지 않는다. 다음 epoch 첫 줄에서 train_classifier_simple이 model.train()을 부른다.</dd>
+</dl></div>
+
+<div class="t" id="finetune-calc_loss_batch" data-fn="finetune.py::calc_loss_batch"><b class="n p">제공</b><code>calc_loss_batch(<span class="vi">input_batch</span>, <span class="vi">target_batch</span>, <span class="vi">model</span>, <span class="vi">device</span>, <span class="vi">pad_token_id=0</span>)</code> → <span class="vo">loss</span>
+<dl class="k">
+<dt>왜</dt><dd>분류 모델은 위치마다가 아니라 리뷰마다 점수 하나를 맞혀야 한다. 그래서 train.py의 loss를 그대로 쓰지 못한다.</dd>
+<dt>받음</dt><dd>← <a class="f" href="#finetune-train_classifier_simple">train_classifier_simple</a>, <a class="f" href="#finetune-calc_loss_loader">calc_loss_loader</a>(finetune)</dd>
+<dt>단계</dt><dd><span class="must">.to(device)</span> → <a class="f" href="#finetune-last_token_logits">last_token_logits</a> (B, 2) → cross entropy(정답 (B,))</dd>
+<dt>돌려줌</dt><dd>숫자 하나짜리 텐서 → train_classifier_simple은 backward, calc_loss_loader는 <code>.item()</code></dd>
+<dt>빠지면</dt><dd>train.py의 calc_loss_batch와 달리 펼치는 단계가 없다. 위치를 이미 하나로 골라 (B, 2)이기 때문이다.</dd>
+</dl></div>
+
+<div class="t" id="finetune-calc_loss_loader" data-fn="finetune.py::calc_loss_loader"><b class="n p">제공</b><code>calc_loss_loader(…, <span class="vi">pad_token_id=0</span>)</code> → <span class="vo">float</span>
+<dl class="k">
+<dt>왜</dt><dd>배치 하나의 loss는 흔들린다. 그래서 여러 배치 평균으로 상태를 본다.</dd>
+<dt>받음</dt><dd>← <a class="f" href="#finetune-evaluate_model">evaluate_model</a>(finetune)</dd>
+<dt>단계</dt><dd>train.py의 <a class="f" href="#train-calc_loss_loader">calc_loss_loader</a>와 같다(빈 loader면 nan 포함). 다른 점은 finetune의 calc_loss_batch를 부르고 pad_token_id를 넘기는 것</dd>
+<dt>돌려줌</dt><dd><span class="vo">float</span> 평균 loss → evaluate_model의 train_loss·val_loss</dd>
+</dl></div>
+
+<div class="t" id="finetune-evaluate_model" data-fn="finetune.py::evaluate_model"><b class="n p">제공</b><code>evaluate_model(…, <span class="vi">pad_token_id=0</span>)</code> → <span class="vo">(train_loss, val_loss)</span>
+<dl class="k">
+<dt>왜</dt><dd>학습 도중에 train과 val loss를 같은 조건(dropout 끔, gradient 기록 없음)으로 재야 둘을 비교할 수 있다.</dd>
+<dt>받음</dt><dd>← <a class="f" href="#finetune-train_classifier_simple">train_classifier_simple</a>이 eval_freq step마다</dd>
+<dt>단계</dt><dd>train.py의 <a class="f" href="#train-evaluate_model">evaluate_model</a>과 같은 <span class="must">eval → no_grad → train</span> 순서. pad_token_id를 넘긴다</dd>
+<dt>돌려줌</dt><dd>(train_loss, val_loss) → train_classifier_simple이 목록에 붙이고 <code>Ep … Train loss …, Val loss …</code> 줄을 출력</dd>
+</dl></div>
+
+<div class="t" id="finetune-train_classifier_simple" data-fn="finetune.py::train_classifier_simple"><b class="n p">제공</b><code>train_classifier_simple(<span class="vi">model</span>, <span class="vi">train_loader</span>, <span class="vi">val_loader</span>, <span class="vi">optimizer</span>, <span class="vi">device</span>, <span class="vk">num_epochs</span>, <span class="vk">eval_freq</span>, <span class="vk">eval_iter</span>, <span class="vi">pad_token_id=0</span>)</code> → <span class="vo">5개 목록·수</span>
+<dl class="k">
+<dt>왜</dt><dd>prepare_for_classification이 새로 붙인 2칸 out_head는 처음 값이 무작위다. 그래서 리뷰 라벨로 학습시켜야 분류에 쓸 수 있다.</dd>
+<dt>받음</dt><dd>← 노트북 run_sentiment: prepare_for_classification을 거친 model, NSMCDataset DataLoader</dd>
+<dt>단계</dt><dd>train_model_simple과 같은 틀(<span class="must">model.train()</span> → <span class="must">zero_grad</span> → loss → backward → step → eval_freq마다 evaluate_model). 다른 점: grad_clip·checkpoint·생성 없음, examples_seen += 배치 크기, epoch 끝 <a class="f" href="#finetune-calc_accuracy_loader">calc_accuracy_loader</a> × 2 → <code>Training accuracy … | Validation accuracy …</code> 출력</dd>
+<dt>돌려줌</dt><dd>(train_losses, val_losses, train_accs, val_accs, examples_seen). 노트북 run_sentiment는 받지 않고 출력만 본다.</dd>
+</dl></div>
+
+<div class="t" id="finetune-classify_review" data-fn="finetune.py::classify_review"><b class="n p">제공</b><code>classify_review(<span class="vi">text</span>, <span class="vi">model</span>, <span class="vi">tokenizer</span>, <span class="vi">device</span>, <span class="vk">max_length=None</span>, <span class="vi">pad_token_id=0</span>)</code> → <span class="vo">"긍정"</span> 또는 <span class="vo">"부정"</span>
+<dl class="k">
+<dt>왜</dt><dd>학습이 끝난 분류 모델에 리뷰 한 줄을 넣어 결과를 글자로 받는 마지막 출구다.</dd>
+<dt>받음</dt><dd>← 노트북 show_predictions: val 리뷰, max_length = context_length</dd>
+<dt>단계</dt><dd><span class="must">model.eval()</span> → <a class="f" href="#bpe-BPETokenizer-encode">encode</a> → 지원 길이 = <code>model.pos_emb.weight.shape[0]</code> → max_length가 없으면 그 값 → min(max_length, 지원 길이)로 자름 → pad로 max_length까지 채움 → 텐서 + <span class="must">unsqueeze(0)</span> → no_grad 안에서 <a class="f" href="#finetune-last_token_logits">last_token_logits</a> → argmax → 1이면 "긍정", 아니면 "부정"</dd>
+<dt>돌려줌</dt><dd>글자 <span class="vo">"긍정"</span> 또는 <span class="vo">"부정"</span> → 노트북 show_predictions가 정답 라벨 옆에 <code>정답 … | 예측 … | 리뷰 앞 40자</code>로 출력</dd>
+<dt>빠지면</dt><dd>max_length를 지원 길이보다 크게 주면 자른 뒤 pad가 max_length까지 붙어 위치 표를 넘는다 (코드에서 도출, 미실행).</dd>
+</dl></div>
+
+<h2 id="s-utils">10. utils.py 보조</h2>
+<p>실험을 다시 돌려도 같은 결과가 나오게 하고, 장치를 고르고, 모델 크기와 shape를 확인하는 함수들이다.</p>
+
+<div class="t" id="utils-set_seed" data-fn="utils.py::set_seed"><b class="n p">제공</b><code>set_seed(<span class="vk">seed=42</span>)</code> → <span class="vo">없음</span>
+<dl class="k">
+<dt>왜</dt><dd>가중치 초기값과 섞는 순서가 실행마다 달라지면 결과를 비교할 수 없다.</dd>
+<dt>받음</dt><dd>← 노트북 환경설정, 모델을 만들기 직전의 셀들 (검증 2는 seed 0)</dd>
+<dt>단계</dt><dd>random, numpy, torch, cuda 시드를 함께 고정</dd>
+<dt>쓰는 곳</dt><dd>바로 뒤에 만드는 GPTModel의 초기 가중치와 DataLoader shuffle 순서가 실행마다 같아진다.</dd>
+</dl></div>
+
+<div class="t" id="utils-get_device" data-fn="utils.py::get_device"><b class="n p">제공</b><code>get_device()</code> → <span class="vo">torch.device</span>
+<dl class="k">
+<dt>왜</dt><dd>모델과 데이터가 같은 장치에 있어야 계산된다. 장치를 한 곳에서 정해 두면 셀마다 따로 고르지 않아도 된다.</dd>
+<dt>단계</dt><dd>cuda가 있으면 cuda → mps가 있으면 mps → 둘 다 없으면 cpu</dd>
+<dt>쓰는 곳</dt><dd>노트북 환경설정의 <span class="vo">DEVICE</span> → 모든 <code>.to(DEVICE)</code>와 함수의 <span class="vi">device</span> 인자</dd>
+</dl></div>
+
+<div class="t" id="utils-count_parameters" data-fn="utils.py::count_parameters"><b class="n p">제공</b><code>count_parameters(<span class="vi">model</span>)</code> → <span class="vo">int</span>
+<dl class="k">
+<dt>왜</dt><dd>설정을 키울 때 모델 크기가 얼마나 커지는지, 얼린 뒤 학습되는 수가 얼마나 줄었는지를 숫자로 봐야 한다.</dd>
+<dt>단계</dt><dd>requires_grad인 parameter의 원소 수 합. 얼린 parameter는 세지 않는다.</dd>
+<dt>쓰는 곳</dt><dd><a class="f" href="#utils-model_summary">model_summary</a>, 노트북 Light·Basic(크기 출력), Day 8(얼린 뒤 학습되는 수), 마무리 요약</dd>
+</dl></div>
+
+<div class="t" id="utils-model_summary" data-fn="utils.py::model_summary"><b class="n p">제공</b><code>model_summary(<span class="vi">model</span>, <span class="vi">config=None</span>)</code> → <span class="vo">int</span>
+<dl class="k">
+<dt>왜</dt><dd>parameter 수와 그 수를 만든 설정값을 한 번에 출력해 둘을 나란히 본다.</dd>
+<dt>받음</dt><dd>← 노트북 Day 7 흐름 셀</dd>
+<dt>단계</dt><dd><a class="f" href="#utils-count_parameters">count_parameters</a> → "파라미터 수: …" 출력 → config가 있으면 키마다 한 줄 출력</dd>
+<dt>돌려줌</dt><dd>parameter 수. 노트북은 받지 않는다.</dd>
+</dl></div>
+
+<div class="t" id="utils-shape_trace" data-fn="utils.py::shape_trace"><b class="n p">제공</b><code>shape_trace(<span class="vi">model</span>, <span class="vk">batch_size=2</span>, <span class="vk">seq_len=8</span>, <span class="vi">device="cpu"</span>)</code> → <span class="vo">logits</span>
+<dl class="k">
+<dt>왜</dt><dd>forward 한 번으로는 중간 shape가 보이지 않는다.</dd>
+<dt>받음</dt><dd>← 노트북 Day 7 흐름 셀</dd>
+<dt>단계</dt><dd>무작위 ID (2, 8) → GPTModel의 부품(<span class="vs">tok_emb</span>, <span class="vs">pos_emb</span>, <span class="vs">drop_emb</span>, 블록 하나씩, <span class="vs">final_norm</span>, <span class="vs">out_head</span>)을 직접 차례로 부르며 줄마다 shape 출력</dd>
+<dt>돌려줌</dt><dd>logits. 노트북은 받지 않는다.</dd>
+</dl></div>
+
+<h2 id="s-done">11. 다 채우면: 처음부터 끝까지 이어지는 동작</h2>
 <p>TODO 14개는 따로 노는 함수가 아니다. 다 채우면 아래 두 흐름이 끊기지 않고 돈다. 흐름을 실제로 돌리는 함수는 제공 코드(<code>train_model_simple</code>, <code>train_classifier_simple</code>, <code>classify_review</code>)이고, TODO는 그 안에서 불리는 칸이다.</p>
 
 <div class="t"><b class="n">흐름 A</b>사전 학습: 글을 읽고 다음 토큰을 맞히는 모델 만들기 <span class="src">— src/train.py <code>train_model_simple</code></span>
@@ -229,15 +809,15 @@ th{background:var(--bg)}
 <div class="row"><span class="c in">흐름 A 모델</span><span class="lb">→ <b>TODO 13</b> 얼리고 <span class="vs">model.out_head</span>를 <span class="vk">2</span>칸으로 교체</span></div>
 <div class="row"><span class="c in">리뷰 + 라벨</span><span class="lb">→ NSMCDataset(제공)이 오른쪽에 pad를 붙여 길이를 맞춤</span></div>
 <div class="row"><span class="c g0">배치</span><span class="lb">→ 모델 → <b>TODO 14</b> 마지막 유효 위치만 → <span class="vo">(B, 2)</span> → loss → 갱신 (제공)</span></div>
-<div class="row"><span class="c new">반복</span><span class="lb"><code>eval_freq</code>마다 loss, epoch마다 train/val 정확도(%) 출력</span></div>
+<div class="row"><span class="c new">반복</span><span class="lb"><code>eval_freq</code>마다 loss, epoch마다 train/val 맞힌 비율(%) 출력</span></div>
 <div class="row"><span class="c in">"새 리뷰 한 줄"</span><span class="lb">→ <code>classify_review</code> → <span class="vo">"긍정"</span> 또는 <span class="vo">"부정"</span></span></div>
 </div>
-<p class="edge">최종 목표: 처음 보는 리뷰 한 줄을 넣으면 긍정·부정 글자가 나오는 것. 정확도 수치는 측정하지 않음.</p></div>
+<p class="edge">최종 목표: 처음 보는 리뷰 한 줄을 넣으면 긍정·부정 글자가 나오는 것. 맞힌 비율 수치는 측정하지 않음.</p></div>
 
 <p>그래서 TODO 하나가 틀리면 그 뒤 칸이 모두 영향을 받는다. 예: TODO 3의 등록 순서가 틀리면 ID부터 어긋나 흐름 A·B 전체 입력이 달라지고, TODO 14가 pad를 읽으면 흐름 B의 마지막 줄 답이 pad 길이에 따라 바뀐다.</p>
 
-<h2>9. 근거</h2>
-<p class="src"><b>docstring:</b> TODO 1·2·4·14 예시. <b>직접 계산 기록(2026-12-04, 이번에 재실행 안 함):</b> TODO 3 바이트 ID·쌍 개수, 5 softmax 행, 6 head 분리·view 에러, 7 정규화 값, 12 ln 300. <b>도출·미실행:</b> 1장 shape, TODO 3 병합 뒤 결과, 8~11·13 shape, 12 NameError. <b>속성 이름(self.*):</b> 카드에 쓴 이름은 src에서 문자열 검색으로 있는지 확인함(2026-12-05).</p>
+<h2 id="s-src">12. 근거</h2>
+<p class="src"><b>소스 확인(2026-12-07):</b> src 9개 파일을 읽고 함수 정의 62개(+ make_sentiment_dataset 안쪽 read)와 호출 위치를 문자열 검색으로 모음. 노트북 코드 셀 44개에서 각 함수를 부르는 셀을 찾음. "부르는 곳 없음"은 이 검색 결과다. <b>PyTorch 동작:</b> 2장 "대신 부르는 것"과 카드의 점선 표시. <b>docstring:</b> TODO 1·2·4·14 예시, TODO 단계 설명. <b>관측(2026-12-07, 작은 텐서로 실행):</b> 텐서 도구 표의 출력, TODO 10의 IndexError·RuntimeError·토큰 7 벡터, TODO 12의 target size RuntimeError·.item() RuntimeError, 텐서 호출 TypeError. <b>직접 계산 기록(2026-12-04, 이번에 재실행 안 함):</b> TODO 3 바이트 ID·쌍 개수, 5 softmax 행, 6 head 분리·view 에러, 7 정규화 값, 12 ln 300. <b>도출·미실행:</b> 1장 shape, TODO 3 병합 뒤 결과, 8~11·13 shape, 12 NameError, 카드에 "(도출)"로 적은 칸.</p>
 </main>
 </body>
 </html>
