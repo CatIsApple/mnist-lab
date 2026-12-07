@@ -155,4 +155,20 @@ def generate_text_simple(model, idx, max_new_tokens, context_size):
     생성 중에는 gradient가 필요 없으므로 torch.no_grad()로 감쌉니다.
     temperature/top-k를 붙인 확장판은 train.py의 generate()로 제공됩니다.
     """
-    raise NotImplementedError("generate_text_simple을 구현하세요.")
+    count = 0
+    # 반복 조건: count 가 0, 1, 2, ... 일 때 돌아서 딱 max_new_tokens 번 돌아야 한다 (<= 는 한 번 더 돈다)
+    while count < max_new_tokens:
+        # 1) idx, [:, - :] 형태 맞음. 빈칸: 예시 x[:, -2:] 의 2 는 예시 숫자다. 여기는 "몇 개 남길지"를 담은 매개변수 이름
+        a = idx[:,-context_size:]
+        # 구역을 여는 파이썬 단어. 후보 if / for / while / with. 같은 형태가 finetune.py:135 에 있다
+        with torch.no_grad():
+            logits = model(a)                                               # 맞음 -> (B, T, 300)
+        # 2) 세 축을 쉼표로 고른다: 문장 전체, 토큰 축의 맨 끝 한 칸, 점수 전체 (y[:, 0, :] 는 첫 칸)  -> (B, 300)
+        logits = logits[:,-1,:]
+        # 3) 함수 후보 torch.norm / torch.sum / torch.argmax / torch.argmin 중 "가장 큰 값의 번호"
+        #    keepdim: False 면 (B,), True 면 (B, 1)                                         -> (B, 1)
+        nxt = torch.argmax(logits, dim=1, keepdim=True)                       # dim=1, keepdim 맞음. 빈칸: min 은 "가장 작은"
+        # 4) 함수 후보 torch.add / torch.transpose / torch.stack / torch.cat 중 "이어 붙이기"  -> (B, T+1)
+        idx = torch.cat((idx, nxt), dim=1)                                 # dim=1 맞음
+        count += 1
+    return idx
