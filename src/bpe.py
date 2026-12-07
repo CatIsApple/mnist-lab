@@ -28,8 +28,21 @@ def get_pair_counts(ids: list[int]) -> dict[tuple[int, int], int]:
         get_pair_counts([])              -> {}
 
     힌트: zip(ids, ids[1:])를 쓰면 인접 쌍을 순회할 수 있습니다.
+
     """
-    raise NotImplementedError("get_pair_counts를 구현하세요.")
+    result = {}
+
+    if ids:
+        pair = list(zip(ids, ids[1:]))
+
+        for pair in pairs:  
+            if pair in result:
+                result[pair] = 1
+            else:
+                result[pair] += 1
+            
+    return result
+    # raise NotImplementedError("get_pair_counts를 구현하세요.")
 
 
 def merge_pair(ids: list[int], pair: tuple[int, int], new_id: int) -> list[int]:
@@ -100,16 +113,19 @@ class BPETokenizer:
         return self
 
     def save(self, path):
-        path = Path(path); path.parent.mkdir(parents=True, exist_ok=True)
+        path = Path(path)
+        path.parent.mkdir(parents=True, exist_ok=True)
         payload = {"vocab_size": self.vocab_size,
                    "id_to_token": {str(k): list(v) for k, v in self.id_to_token.items()},
                    "merges": [list(p) for p in self.merges]}
-        path.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
+        path.write_text(json.dumps(
+            payload, ensure_ascii=False), encoding="utf-8")
 
     def load(self, path):
         payload = json.loads(Path(path).read_text(encoding="utf-8"))
         self.vocab_size = payload["vocab_size"]
-        self.id_to_token = {int(k): bytes(v) for k, v in payload["id_to_token"].items()}
+        self.id_to_token = {int(k): bytes(v)
+                            for k, v in payload["id_to_token"].items()}
         self.token_to_id = {v: k for k, v in self.id_to_token.items()}
         self.merges = [tuple(p) for p in payload["merges"]]
         return self
