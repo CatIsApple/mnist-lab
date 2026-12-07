@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>gpt-lab 한 장 해설</title>
+<style>
+:root{--ink:#1d2330;--sub:#5a6272;--line:#d9dde5;--bg:#f7f8fa;--in:#2f6fd6;--lim:#c56a12;--obs:#2e9d5b;--out:#c2417f;--slf:#4b4f9e;--h0:#0f8a8a;--h1:#8a3fb8}
+body{margin:0;font:16px/1.7 "Pretendard","Malgun Gothic",system-ui,sans-serif;color:var(--ink)}
+main{max-width:860px;margin:0 auto;padding:28px 20px 64px}
+h1{font-size:26px;margin:0 0 4px}
+h2{font-size:20px;margin:36px 0 10px;padding-top:10px;border-top:2px solid var(--ink)}
+.lead{color:var(--sub);margin:0 0 12px}
+code{font:14px Consolas,monospace;background:var(--bg);padding:1px 4px;border-radius:3px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:8px 0}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--bg)}
+.t{border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin:10px 0}
+.t b.n{display:inline-block;background:var(--ink);color:#fff;font-size:12px;border-radius:4px;padding:0 7px;margin-right:6px}
+.t p{margin:4px 0}
+.ex{border-left:4px solid var(--obs);background:#eef8f2;padding:4px 10px;font:14px/1.7 Consolas,monospace;white-space:pre-wrap;margin:4px 0}
+.edge{font-size:14px;color:var(--sub)}
+.src{font-size:12px;color:var(--sub)}
+/* 색 표시: 같은 색 = 같은 대상 */
+.vi,.vk,.vs,.vo,.h0,.h1{font-family:Consolas,monospace;font-size:14px;border-radius:3px;padding:0 4px;white-space:nowrap}
+.vi{color:var(--in);background:#e8f0fc}
+.vk{color:var(--lim);background:#fdf1e4}
+.vs{color:var(--slf);background:#ecedfa;border:1px dashed var(--slf)}
+.vo{color:var(--out);background:#fbe9f1}
+.h0{color:var(--h0);background:#e3f4f4}
+.h1{color:var(--h1);background:#f3e9f9}
+.legend{display:flex;flex-wrap:wrap;gap:10px 16px;font-size:14px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:0 0 8px}
+/* 칸 그림 */
+.pv{margin:6px 0;font:14px Consolas,monospace}
+.pv .row{display:flex;align-items:center;gap:4px;margin:3px 0;flex-wrap:wrap}
+.pv .c{display:inline-block;min-width:34px;text-align:center;padding:2px 4px;border:1px solid var(--line);border-radius:4px;color:var(--sub);background:#fff}
+.pv .c.in{border-color:var(--in);color:var(--in)}
+.pv .c.on{border-color:var(--out);background:#fbe9f1;color:var(--out);font-weight:700}
+.pv .c.new{border-color:var(--out);background:var(--out);color:#fff;font-weight:700}
+.pv .c.g0{border-color:var(--h0);background:#e3f4f4;color:var(--h0);font-weight:700}
+.pv .c.g1{border-color:var(--h1);background:#f3e9f9;color:var(--h1);font-weight:700}
+.pv .c.off{border-style:dashed;color:#b5bac4}
+.pv .sp{width:14px}
+.pv .lb{margin-left:10px;color:var(--ink)}
+.pv .hd{color:var(--sub);font-size:12px;margin:6px 0 2px}
+</style>
+</head>
+<body>
+<main>
+<h1>gpt-lab 한 장 해설</h1>
+<p class="lead">글자 <code>"abab"</code>가 숫자 하나(loss)가 되기까지 TODO 14개가 어디서 일하는지 본다. 정답 코드는 없다. 근거는 <code>src/</code> 제공 코드와 docstring이다.</p>
+<div class="legend">
+<span><span class="vi">입력</span> 함수에 들어오는 인자</span>
+<span><span class="vk">상수</span> 설정값·고정 숫자</span>
+<span><span class="vs">self.부품</span> 코드에서 읽거나 채우는 속성</span>
+<span><span class="vo">결과</span> 돌려주는 값</span>
+</div>
+<p class="src">글과 예시에서 같은 색이면 같은 대상이다. 카드 위쪽 함수 줄의 색이 아래 설명과 예시까지 그대로 이어진다.</p>
+
+<h2>1. 먼저 결과: "abab"가 지나가는 길</h2>
+<p>크기는 <code>src/configs.py</code>의 SMOKE 설정(<span class="vk">V = 300</span>, <span class="vk">context_length = 32</span>, <span class="vk">C = 64</span>, <span class="vk">H = 4</span>, 블록 <span class="vk">2</span>개)이다.</p>
+<table>
+<tr><th>단계</th><th>들어감 → 나옴</th><th>TODO</th></tr>
+<tr><td>바이트 ID</td><td><span class="vi">"abab"</span> → <span class="vo">[101, 102, 101, 102]</span> (바이트값 + <span class="vk">4</span>)</td><td>제공</td></tr>
+<tr><td>쌍 세기</td><td>→ <span class="vo">{(101,102):2, (102,101):1}</span></td><td>1</td></tr>
+<tr><td>병합</td><td>(101,102) → 새 ID <span class="vk">260</span> = <code>b"ab"</code>, 목록 <span class="vo">[260, 260]</span></td><td>3 → 2</td></tr>
+<tr><td>학습 샘플</td><td>ID 목록 → <span class="vo">input</span>, 한 칸 민 <span class="vo">target</span></td><td>4</td></tr>
+<tr><td>모델 입구</td><td><span class="vi">(2, 4)</span> → (2, 4, <span class="vk">64</span>)</td><td>10</td></tr>
+<tr><td>블록 2개</td><td>(2, 4, <span class="vk">64</span>) → (2, 4, <span class="vk">64</span>)</td><td>9 (안에서 7 → 6 → 5, 7 → 8)</td></tr>
+<tr><td>점수</td><td>→ <span class="vo">logits (2, 4, 300)</span></td><td>10</td></tr>
+<tr><td>loss</td><td>→ <span class="vo">숫자 1개</span>, 학습 전 ln <span class="vk">300</span> = 5.704</td><td>12</td></tr>
+</table>
+<p>logits는 세 곳에서 쓰인다. loss(TODO 12), 다음 토큰 생성(TODO 11), 출력층을 2칸으로 바꾼 리뷰 분류(TODO 13·14).</p>
+<p class="src">바이트 ID·쌍 개수·5.704는 2026-12-04 직접 계산 기록, 나머지 shape는 docstring에서 도출(미실행).</p>
+
+<h2>2. 끝까지 쓰는 규칙 세 개</h2>
+<p><b>ID 범위.</b> <span class="vk">0~3</span> 특수 토큰(pad, unk, bos, eos), <span class="vk">4~259</span> 바이트, <span class="vk">260</span>부터 병합 토큰. 제공된 <code>encode</code>는 <span class="vs">self.merges</span>를 등록 순서대로 다시 적용하며 <span class="vk">260</span> + 순번으로 ID를 매긴다. 그래서 TODO 3의 등록 순서가 이 번호와 어긋나면 encode 결과가 달라진다.</p>
+<p><b>크기 문자.</b> B 배치, T 길이, <span class="vk">C</span> emb_dim, <span class="vk">V</span> vocab_size, <span class="vk">H</span> head 수, <span class="vk">D = C / H</span> (SMOKE에서 <span class="vk">16</span>). 모델의 <span class="vk">V</span>와 토크나이저 어휘 수는 같아야 한다.</p>
+<p><b>마지막 축.</b> LayerNorm은 마지막 축, attention은 마지막 두 축만 본다. 그래서 앞의 (B)나 (B, H)는 묶음 번호로만 취급된다. cross entropy만 1번 축을 클래스로 읽는다. 그래서 TODO 12에서 (B·T, V)로 펼친다.</p>
+
+<h2>3. Day 2 토큰화 — bpe.py</h2>
+<div class="t"><b class="n">TODO 1</b><code>get_pair_counts(<span class="vi">ids</span>)</code> → <span class="vo">dict</span>
+<div class="ex"><span class="vi">[1, 2, 1, 2, 3]</span> → <span class="vo">{(1, 2): 2, (2, 1): 1, (2, 3): 1}</span></div>
+<div class="pv">
+<div class="hd">쌍 = 바로 붙어 있는 두 칸. 한 칸씩 밀며 꺼낸다</div>
+<div class="row"><span class="c in">1</span><span class="c in">2</span><span class="c in">1</span><span class="c in">2</span><span class="c in">3</span><span class="lb">ids</span></div>
+<div class="row"><span class="c on">1</span><span class="c on">2</span><span class="c">1</span><span class="c">2</span><span class="c">3</span><span class="lb">(1, 2)</span></div>
+<div class="row"><span class="c">1</span><span class="c on">2</span><span class="c on">1</span><span class="c">2</span><span class="c">3</span><span class="lb">(2, 1)</span></div>
+<div class="row"><span class="c">1</span><span class="c">2</span><span class="c on">1</span><span class="c on">2</span><span class="c">3</span><span class="lb">(1, 2) ← 두 번째</span></div>
+<div class="row"><span class="c">1</span><span class="c">2</span><span class="c">1</span><span class="c on">2</span><span class="c on">3</span><span class="lb">(2, 3)</span></div>
+<div class="hd">겹쳐 센다: 가운데 5가 두 쌍에 모두 들어간다</div>
+<div class="row"><span class="c on">5</span><span class="c on">5</span><span class="c">5</span><span class="lb">(5, 5)</span></div>
+<div class="row"><span class="c">5</span><span class="c on">5</span><span class="c on">5</span><span class="lb">(5, 5) ← 두 번째 → {(5, 5): 2}</span></div>
+</div>
+<p>어떤 쌍을 합칠지 고르려면 개수가 있어야 한다. 그래서 <span class="vi">ids</span>와 한 칸 민 <span class="vi">ids</span>를 나란히 놓고 이웃 쌍마다 개수를 세어 <span class="vo">dict</span>로 돌려준다.</p>
+<p class="edge">원소 0~1개면 쌍이 없어 <span class="vo">{}</span>.</p></div>
+
+<div class="t"><b class="n">TODO 2</b><code>merge_pair(<span class="vi">ids</span>, <span class="vi">pair</span>, <span class="vi">new_id</span>)</code> → <span class="vo">새 list</span>
+<div class="ex"><span class="vi">[1, 2, 1, 2, 3]</span>, <span class="vi">(1, 2)</span>, <span class="vi">99</span> → <span class="vo">[99, 99, 3]</span></div>
+<div class="pv">
+<div class="row"><span class="c on">1</span><span class="c on">2</span><span class="c on">1</span><span class="c on">2</span><span class="c">3</span><span class="lb">pair가 나온 자리</span></div>
+<div class="row"><span class="c new">99</span><span class="c new">99</span><span class="c">3</span><span class="lb">두 칸 → new_id 한 칸</span></div>
+<div class="hd">겹쳐 바꾸지 않는다: 앞 두 칸을 바꾸면 두 칸 건너뛰어 가운데 5는 다시 안 쓴다</div>
+<div class="row"><span class="c on">5</span><span class="c on">5</span><span class="c">5</span><span class="lb">(5, 5)</span></div>
+<div class="row"><span class="c new">99</span><span class="c">5</span><span class="lb">남은 5는 짝이 없어 그대로</span></div>
+</div>
+<p>목록을 바꾸지 않으면 다음 반복에서 같은 쌍이 또 1등이 된다. 그래서 왼쪽부터 보며 <span class="vi">pair</span>와 맞으면 <span class="vi">new_id</span>를 넣고 두 칸, 아니면 그대로 넣고 한 칸 간다.</p>
+<p class="edge"><span class="vi">ids</span>는 고치지 않고 <span class="vo">새 list</span>를 돌려준다.</p></div>
+
+<div class="t"><b class="n">TODO 3</b><code>BPETokenizer.train(<span class="vi">corpus</span>)</code> → <span class="vs">self.id_to_token</span> <span class="vs">self.token_to_id</span> <span class="vs">self.merges</span> 채움
+<div class="ex"><span class="vi">"abab"</span> → (101,102) 등록: <span class="vk">260</span> = b"ab" → [260, 260] → (260,260)은 1번뿐 → 멈춤, <span class="vs">self.merges</span> 1개</div>
+<div class="pv">
+<div class="row"><span class="c in">a</span><span class="c in">b</span><span class="c in">a</span><span class="c in">b</span><span class="lb">corpus</span></div>
+<div class="row"><span class="c in">101</span><span class="c in">102</span><span class="c in">101</span><span class="c in">102</span><span class="lb">바이트 ID (바이트값 + 4)</span></div>
+<div class="row"><span class="c on">101</span><span class="c on">102</span><span class="c on">101</span><span class="c on">102</span><span class="lb">TODO 1: 1등 쌍 (101, 102) 2번</span></div>
+<div class="row"><span class="c new">260</span><span class="c new">260</span><span class="lb">등록 후 TODO 2로 바꿈</span></div>
+<div class="row"><span class="c on">260</span><span class="c on">260</span><span class="lb">(260, 260) 1번 → 2 미만이라 멈춤</span></div>
+</div>
+<p>한 번만 합치면 두 바이트짜리 토큰밖에 없다. 그래서 세기(TODO 1) → 1등 고르기 → 등록 → 바꾸기(TODO 2)를 반복한다. 등록 때 새 ID(= 현재 어휘 수, 처음은 <span class="vk">260</span>)를 <span class="vs">self.id_to_token</span>, <span class="vs">self.token_to_id</span>, <span class="vs">self.merges</span> 세 곳에 함께 넣는다.</p>
+<p class="edge">멈춤: 쌍이 없거나, 1등 개수가 <span class="vk">2</span> 미만이거나, <span class="vk">vocab_size</span>에 닿을 때. 동점이면 ID가 작은 쌍(이래야 제공된 <code>data/*.json</code>과 같다).</p></div>
+
+<h2>4. Day 3 학습 샘플 — dataset.py</h2>
+<div class="t"><b class="n">TODO 4</b><code>GPTDatasetV1.__init__(<span class="vi">txt</span>, <span class="vi">tokenizer</span>, <span class="vk">max_length</span>, <span class="vk">stride</span>)</code> → <span class="vs">self.input_ids</span> <span class="vs">self.target_ids</span> 채움
+<div class="ex">ID [10, 11, 12, 13, 14], <span class="vk">max_length 3</span>, <span class="vk">stride 1</span></div>
+<div class="pv">
+<div class="row"><span class="c g0">10</span><span class="c g0">11</span><span class="c g0">12</span><span class="c">13</span><span class="c">14</span><span class="lb"><span class="h0">input</span> 시작 0</span></div>
+<div class="row"><span class="c">10</span><span class="c g1">11</span><span class="c g1">12</span><span class="c g1">13</span><span class="c">14</span><span class="lb"><span class="h1">target</span> 시작 0 (한 칸 민 것)</span></div>
+<div class="row"><span class="c">10</span><span class="c g0">11</span><span class="c g0">12</span><span class="c g0">13</span><span class="c">14</span><span class="lb"><span class="h0">input</span> 시작 1</span></div>
+<div class="row"><span class="c">10</span><span class="c">11</span><span class="c g1">12</span><span class="c g1">13</span><span class="c g1">14</span><span class="lb"><span class="h1">target</span> 시작 1</span></div>
+<div class="row"><span class="c">10</span><span class="c">11</span><span class="c g0">12</span><span class="c g0">13</span><span class="c g0">14</span><span class="c off">?</span><span class="lb">시작 2: target 칸이 모자라 빠짐</span></div>
+</div>
+<p>ID 목록만으로는 무엇을 맞힐지가 없다. 그래서 <span class="vk">stride</span> 간격으로 시작점을 옮기며 <span class="h0">input</span>을 <span class="vk">max_length</span> 길이로 자르고, <span class="h1">target</span>은 한 칸 민 구간으로 만들어 <span class="vs">self.input_ids</span>, <span class="vs">self.target_ids</span>에 텐서로 쌓는다. 덕분에 위치 i의 정답이 "i 다음 토큰"이 된다.</p>
+<p class="edge"><span class="vk">stride 2</span>면 시작 0 하나만 남는다.</p></div>
+
+<h2>5. Day 4~6 블록 부품 — attention_practice.py, attention.py, model.py</h2>
+<p>토큰 벡터는 자기 자신만 안다. 그래서 attention이 앞 토큰 정보를 섞고, LayerNorm이 값 크기를 맞추고, FeedForward가 토큰 하나를 비선형으로 바꾼다. 이 셋을 shortcut으로 묶은 것이 블록이다.</p>
+
+<div class="t"><b class="n">TODO 5</b><code>scaled_dot_product_attention(<span class="vi">queries</span>, <span class="vi">keys</span>, <span class="vi">values</span>, <span class="vi">mask</span>, <span class="vi">dropout</span>)</code> → <span class="vo">context</span>, <span class="vo">weights</span>
+<div class="ex">점수 각 행 [2, 4, 6], <span class="vk">D = 4</span>, <span class="vi">mask</span>로 미래 가림 → <span class="vo">weights</span></div>
+<div class="pv">
+<div class="hd">행 = 지금 토큰, 열 = 참고하는 토큰. 회색 점선 = mask로 가린 미래</div>
+<div class="row"><span class="c on">1</span><span class="c off">0</span><span class="c off">0</span><span class="lb">토큰 1: 자기만 봄</span></div>
+<div class="row"><span class="c on">0.269</span><span class="c on">0.731</span><span class="c off">0</span><span class="lb">토큰 2</span></div>
+<div class="row"><span class="c on">0.090</span><span class="c on">0.245</span><span class="c on">0.665</span><span class="lb">토큰 3 (행 합 1)</span></div>
+</div>
+<p>앞 토큰을 얼마나 참고할지 비율이 필요하다. 그래서 <span class="vi">queries</span>·<span class="vi">keys</span>ᵀ 점수 → <span class="vk">√D</span>로 나눔 → <span class="vi">mask</span>가 True인 칸 −∞ → 마지막 축 softmax로 <span class="vo">weights</span> → 그 비율로 <span class="vi">values</span>를 가중합해 <span class="vo">context</span>를 만든다.</p>
+<p class="edge"><span class="vi">dropout</span>은 <span class="vi">values</span>에 곱하는 쪽에만 쓰고, 돌려주는 <span class="vo">weights</span>는 dropout 전 값. 마지막 두 축만 쓰므로 (B, H, T, D)도 그대로 돈다(TODO 6이 다시 쓰는 근거).</p></div>
+
+<div class="t"><b class="n">TODO 6</b><code>MultiHeadAttention.forward(<span class="vi">x</span>, <span class="vi">causal_mask</span>, ...)</code> → <span class="vo">(B, T, d_out)</span>
+<div class="ex">토큰 2개 [1, 2, 3, 4], [5, 6, 7, 8], <span class="vk">H = 2</span>, <span class="vk">D = 2</span></div>
+<div class="pv">
+<div class="hd">C칸을 H개로 자른다: 앞 D칸 = <span class="h0">head0</span>, 뒤 D칸 = <span class="h1">head1</span></div>
+<div class="row"><span class="c g0">1</span><span class="c g0">2</span><span class="c g1">3</span><span class="c g1">4</span><span class="sp"></span><span class="c g0">5</span><span class="c g0">6</span><span class="c g1">7</span><span class="c g1">8</span><span class="lb">토큰1 | 토큰2</span></div>
+<div class="row"><span class="c g0">1</span><span class="c g0">2</span><span class="sp"></span><span class="c g0">5</span><span class="c g0">6</span><span class="lb"><span class="h0">head0</span> reshape → transpose (맞음)</span></div>
+<div class="row"><span class="c g1">3</span><span class="c g1">4</span><span class="sp"></span><span class="c g1">7</span><span class="c g1">8</span><span class="lb"><span class="h1">head1</span></span></div>
+<div class="row"><span class="c g0">1</span><span class="c g0">2</span><span class="sp"></span><span class="c g1">3</span><span class="c g1">4</span><span class="lb">바로 view한 head0: 토큰1이 두 토큰으로 쪼개짐 (틀림)</span></div>
+</div>
+<p>attention 한 번은 토큰 사이 관계를 한 종류 점수로만 본다. 그래서 <span class="vs">self.W_query</span>·<span class="vs">self.W_key</span>·<span class="vs">self.W_value</span>로 q·k·v를 만들고, 위처럼 <span class="h0">head0</span>, <span class="h1">head1</span>로 나눠 (B, H, T, D)로 TODO 5에 넘긴다. <span class="vi">causal_mask</span>가 True면 <span class="vs">self.mask</span> 표에서 앞 T×T만 잘라 쓴다. 결과는 되돌려 transpose → contiguous → view로 합치고 <span class="vs">self.out_proj</span>를 지나 <span class="vo">(B, T, d_out)</span>이 된다.</p>
+<p class="edge">transpose 직후 view는 RuntimeError(직접 재현 기록). 그래서 contiguous가 사이에 온다.</p></div>
+
+<div class="t"><b class="n">TODO 7</b><code>LayerNorm.forward(<span class="vi">x</span>)</code> → <span class="vo">정규화된 x</span>
+<div class="ex"><span class="vi">[1, 2, 3]</span>, <span class="vs">self.scale</span> 1, <span class="vs">self.shift</span> 0 → 평균 2, 분산 0.6667 → <span class="vo">[−1.2247, 0, 1.2247]</span></div>
+<p>층을 지날수록 값 크기가 흔들린다. 그래서 <span class="vi">x</span>의 마지막 축 평균·분산(unbiased=False)으로 <span class="vs">self.scale</span> × (<span class="vi">x</span> − 평균) / √(분산 + <span class="vs">self.eps</span>) + <span class="vs">self.shift</span>를 계산한다(<span class="vs">self.eps</span> = <span class="vk">1e-5</span>).</p>
+<p class="edge">배치 축이 아니라 마지막 축. keepdim이 없으면 평균이 (…, C)와 브로드캐스팅되지 않는다.</p></div>
+
+<div class="t"><b class="n">TODO 8</b><code>FeedForward.__init__(<span class="vi">cfg</span>)</code> → <span class="vs">self.layers</span> 채움
+<div class="ex">(B, T, <span class="vk">64</span>) → Linear → (B, T, <span class="vk">256</span>) → GELU → Linear → (B, T, <span class="vk">64</span>)</div>
+<p>attention은 섞기만 하고 토큰 하나를 비선형으로 바꾸지 않는다. 그래서 <span class="vi">cfg</span>["emb_dim"](<span class="vk">C</span>)를 읽어 Linear(<span class="vk">C</span>→<span class="vk">4C</span>) → GELU → Linear(<span class="vk">4C</span>→<span class="vk">C</span>)를 nn.Sequential로 <span class="vs">self.layers</span>에 둔다. forward는 제공이고 <span class="vs">self.layers</span>를 부르기만 한다.</p>
+<p class="edge">GELU를 빼면 Linear 두 개가 선형 변환 하나와 같아진다. 이름이 <span class="vs">self.layers</span>가 아니면 forward가 못 찾는다.</p></div>
+
+<div class="t"><b class="n">TODO 9</b><code>TransformerBlock.forward(<span class="vi">x</span>)</code> → <span class="vo">같은 shape</span>
+<div class="ex"><span class="vi">x</span> → [<span class="vs">self.norm1</span> → <span class="vs">self.att</span> → <span class="vs">self.drop_shortcut</span>] + <span class="vi">x</span>
+  → [<span class="vs">self.norm2</span> → <span class="vs">self.ff</span> → <span class="vs">self.drop_shortcut</span>] + 그 값 → <span class="vo">출력</span></div>
+<p>층을 쌓을수록 입력 정보가 흐려진다. 그래서 경로마다 들어가기 전 값을 보관했다가 경로 출력에 더한다(shortcut). 정규화(<span class="vs">self.norm1</span>, <span class="vs">self.norm2</span>)는 경로 맨 앞(pre-LN)이다.</p>
+<p class="edge">shortcut을 빼도 shape는 같다. 두 경로 출력이 0이면 <span class="vo">출력</span> = <span class="vi">x</span>여야 한다.</p></div>
+
+<h2>6. Day 7 조립·생성·loss — model.py, train.py</h2>
+<div class="t"><b class="n">TODO 10</b><code>GPTModel.forward(<span class="vi">in_idx</span>)</code> → <span class="vo">logits</span>
+<div class="ex"><span class="vi">(2, 4)</span> → <span class="vs">self.tok_emb</span> + <span class="vs">self.pos_emb</span> (2, 4, <span class="vk">64</span>) → <span class="vs">self.trf_blocks</span> → <span class="vs">self.final_norm</span> → <span class="vs">self.out_head</span> → <span class="vo">(2, 4, 300)</span></div>
+<p>ID 번호에는 뜻도 순서도 없다. 그래서 <span class="vs">self.tok_emb</span>로 꺼낸 토큰 벡터에 <span class="vs">self.pos_emb</span>로 꺼낸 위치 벡터(0..T−1)를 더하고, <span class="vs">self.drop_emb</span> → <span class="vs">self.trf_blocks</span> → <span class="vs">self.final_norm</span> → <span class="vs">self.out_head</span>를 지나 <span class="vo">logits</span>를 만든다.</p>
+<p class="edge">위치 번호는 <span class="vi">in_idx</span>와 같은 device에 만든다. T가 <span class="vk">32</span>를 넘으면 위치 칸이 없다.</p></div>
+
+<div class="t"><b class="n">TODO 11</b><code>generate_text_simple(<span class="vi">model</span>, <span class="vi">idx</span>, <span class="vk">max_new_tokens</span>, <span class="vk">context_size</span>)</code> → <span class="vo">늘어난 idx</span>
+<div class="ex"><span class="vi">idx (1, 4)</span>, <span class="vk">max_new_tokens 5</span> → <span class="vo">(1, 9)</span></div>
+<div class="pv">
+<div class="row"><span class="c in">a</span><span class="c in">b</span><span class="c in">c</span><span class="c in">d</span><span class="c new">+1</span><span class="lb">1회: 마지막 위치 점수 1등을 붙임</span></div>
+<div class="row"><span class="c in">a</span><span class="c in">b</span><span class="c in">c</span><span class="c in">d</span><span class="c new">+1</span><span class="c new">+2</span><span class="lb">2회: 늘어난 idx를 다시 넣음 … 5회까지</span></div>
+</div>
+<p>모델은 다음 토큰 점수만 낸다. 그래서 <code>torch.no_grad()</code> 안에서 <span class="vi">idx</span>의 뒤쪽 <span class="vk">context_size</span>개만 <span class="vi">model</span>에 넣고 → 마지막 위치 점수 1등을 (B, 1)로 골라 → 뒤에 붙이기를 <span class="vk">max_new_tokens</span>번 반복한다.</p>
+<p class="edge">(B,)로 줄면 붙일 수 없다. 자르지 않으면 위치 embedding 범위를 넘는다.</p></div>
+
+<div class="t"><b class="n">TODO 12</b><code>calc_loss_batch(<span class="vi">input_batch</span>, <span class="vi">target_batch</span>, <span class="vi">model</span>, <span class="vi">device</span>)</code> → <span class="vo">loss</span>
+<div class="ex">학습 전 모든 점수가 같을 때, <span class="vk">V = 300</span> → <span class="vo">loss = ln 300 = 5.704</span></div>
+<p>backward를 부르려면 틀린 정도가 숫자 하나여야 한다. 그래서 <span class="vi">input_batch</span>·<span class="vi">target_batch</span>를 <span class="vi">device</span>로 옮기고 → <span class="vi">model</span>로 logits (B, T, <span class="vk">V</span>) → (B·T, <span class="vk">V</span>)와 (B·T,)로 펼쳐 cross entropy에 넘겨 <span class="vo">loss</span>를 얻는다.</p>
+<p class="edge">softmax는 직접 하지 않는다. <code>train.py</code>는 <code>F</code>를 import하지 않아서 <code>F.cross_entropy</code>로 쓰면 NameError(도출, 미실행).</p></div>
+
+<h2>7. Day 8 분류 — finetune.py</h2>
+<div class="t"><b class="n">TODO 13</b><code>prepare_for_classification(<span class="vi">model</span>, <span class="vk">num_classes=2</span>)</code> → <span class="vo">바뀐 model</span>
+<div class="ex"><span class="vs">model.out_head</span> (<span class="vk">64</span> → <span class="vk">300</span>) → (<span class="vk">64</span> → <span class="vk">2</span>)</div>
+<p>V칸 출력은 2칸 분류에 못 쓰고, 전체를 다시 학습하면 사전 학습 내용이 흐트러진다. 그래서 전부 얼리기(requires_grad False) → <span class="vs">model.out_head</span> 교체 → 마지막 <span class="vs">model.trf_blocks</span>와 <span class="vs">model.final_norm</span>만 다시 학습 가능.</p>
+<p class="edge">순서가 바뀌면 새 <span class="vs">model.out_head</span>까지 얼어 학습되지 않는다. 교체 뒤에는 생성(TODO 11)을 못 쓴다.</p></div>
+
+<div class="t"><b class="n">TODO 14</b><code>last_token_logits(<span class="vi">model</span>, <span class="vi">input_batch</span>, <span class="vk">pad_token_id=0</span>)</code> → <span class="vo">(B, num_classes)</span>
+<div class="pv">
+<div class="hd">점선 = pad. 분홍 = 읽을 위치</div>
+<div class="row"><span class="c in">5</span><span class="c in">8</span><span class="c on">2</span><span class="c off">0</span><span class="c off">0</span><span class="lb">→ 위치 2</span></div>
+<div class="row"><span class="c on">7</span><span class="c off">0</span><span class="c off">0</span><span class="c off">0</span><span class="c off">0</span><span class="lb">→ 위치 0</span></div>
+<div class="row"><span class="c on">0</span><span class="c off">0</span><span class="c off">0</span><span class="c off">0</span><span class="c off">0</span><span class="lb">→ 위치 0 (모두 pad면 0, docstring 규칙)</span></div>
+</div>
+<p>causal이라 문장 전체를 본 위치는 마지막 유효 토큰 하나다. 그래서 샘플마다 <span class="vk">pad_token_id</span>가 아닌 마지막 위치를 찾아 그 줄만 꺼내 <span class="vo">(B, num_classes)</span>를 만든다.</p>
+<p class="edge">항상 −1을 읽으면 첫 줄에서 pad(위치 4)를 읽어, pad 길이에 따라 결과가 바뀐다.</p></div>
+
+<h2>8. 다 채우면: 처음부터 끝까지 이어지는 동작</h2>
+<p>TODO 14개는 따로 노는 함수가 아니다. 다 채우면 아래 두 흐름이 끊기지 않고 돈다. 흐름을 실제로 돌리는 함수는 제공 코드(<code>train_model_simple</code>, <code>train_classifier_simple</code>, <code>classify_review</code>)이고, TODO는 그 안에서 불리는 칸이다.</p>
+
+<div class="t"><b class="n">흐름 A</b>사전 학습: 글을 읽고 다음 토큰을 맞히는 모델 만들기 <span class="src">— src/train.py <code>train_model_simple</code></span>
+<div class="pv">
+<div class="row"><span class="c in">말뭉치</span><span class="lb">→ <b>TODO 1·2·3</b> 어휘 학습 → <span class="vs">self.merges</span> 등록</span></div>
+<div class="row"><span class="c in">ID 목록</span><span class="lb">→ <b>TODO 4</b> <span class="h0">input</span> / <span class="h1">target</span> 쌍으로 잘라 DataLoader에 담음</span></div>
+<div class="row"><span class="c g0">배치</span><span class="lb">→ <b>TODO 10</b> (안에서 9 → 7·6·5·8) → <span class="vo">logits</span></span></div>
+<div class="row"><span class="c on">logits</span><span class="lb">→ <b>TODO 12</b> → <span class="vo">loss</span> → <code>loss.backward()</code> → <code>optimizer.step()</code> (제공)</span></div>
+<div class="row"><span class="c new">반복</span><span class="lb">배치마다 위 두 줄을 되풀이. <code>eval_freq</code>마다 train/val loss를 출력</span></div>
+<div class="row"><span class="c new">epoch 끝</span><span class="lb">→ <b>TODO 11</b>을 직접 불러 시작 문장 뒤에 토큰 <span class="vk">50</span>개를 이어 써 출력 → <code>ckpt_path</code>를 줬으면 checkpoint 저장</span></div>
+</div>
+<p class="edge">결과로 보이는 것: 줄어드는 loss 출력 줄과, epoch마다 조금씩 말이 되어 가는 이어 쓴 문장. 실제 loss 값과 문장은 이번에 실행하지 않아 측정하지 않음.</p></div>
+
+<div class="t"><b class="n">흐름 B</b>미세 조정: 같은 모델로 리뷰 긍정·부정 맞히기 <span class="src">— src/finetune.py <code>train_classifier_simple</code>, <code>classify_review</code></span>
+<div class="pv">
+<div class="row"><span class="c in">흐름 A 모델</span><span class="lb">→ <b>TODO 13</b> 얼리고 <span class="vs">model.out_head</span>를 <span class="vk">2</span>칸으로 교체</span></div>
+<div class="row"><span class="c in">리뷰 + 라벨</span><span class="lb">→ NSMCDataset(제공)이 오른쪽에 pad를 붙여 길이를 맞춤</span></div>
+<div class="row"><span class="c g0">배치</span><span class="lb">→ 모델 → <b>TODO 14</b> 마지막 유효 위치만 → <span class="vo">(B, 2)</span> → loss → 갱신 (제공)</span></div>
+<div class="row"><span class="c new">반복</span><span class="lb"><code>eval_freq</code>마다 loss, epoch마다 train/val 정확도(%) 출력</span></div>
+<div class="row"><span class="c in">"새 리뷰 한 줄"</span><span class="lb">→ <code>classify_review</code> → <span class="vo">"긍정"</span> 또는 <span class="vo">"부정"</span></span></div>
+</div>
+<p class="edge">최종 목표: 처음 보는 리뷰 한 줄을 넣으면 긍정·부정 글자가 나오는 것. 정확도 수치는 측정하지 않음.</p></div>
+
+<p>그래서 TODO 하나가 틀리면 그 뒤 칸이 모두 영향을 받는다. 예: TODO 3의 등록 순서가 틀리면 ID부터 어긋나 흐름 A·B 전체 입력이 달라지고, TODO 14가 pad를 읽으면 흐름 B의 마지막 줄 답이 pad 길이에 따라 바뀐다.</p>
+
+<h2>9. 근거</h2>
+<p class="src"><b>docstring:</b> TODO 1·2·4·14 예시. <b>직접 계산 기록(2026-12-04, 이번에 재실행 안 함):</b> TODO 3 바이트 ID·쌍 개수, 5 softmax 행, 6 head 분리·view 에러, 7 정규화 값, 12 ln 300. <b>도출·미실행:</b> 1장 shape, TODO 3 병합 뒤 결과, 8~11·13 shape, 12 NameError. <b>속성 이름(self.*):</b> 카드에 쓴 이름은 src에서 문자열 검색으로 있는지 확인함(2026-12-05).</p>
+</main>
+</body>
+</html>
