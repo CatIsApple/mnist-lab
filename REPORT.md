@@ -78,6 +78,19 @@ BERT는 문장 중간을 가린 뒤(MLM, masked language model) 앞뒤 문맥을
 **Q4. GPT는 다음 token 예측만 학습하는데 어떻게 긴 문장을 생성하는가?**
 다음 token 하나를 예측해서 입력 뒤에 붙이고, 늘어난 입력으로 또 다음 token을 예측하는 걸 반복한다(autoregressive). 이렇게 token이 하나씩 불어나면서 문장이 길어진다. 멈추는 조건은 종료용 특수 토큰(EOS, 예: `<|endoftext|>`)이 나오거나 정해 둔 생성 개수(`max_new_tokens`)를 다 채웠을 때다. 입력 길이가 모델의 context 크기(`block_size`)를 넘으면 멈추는 게 아니라, 앞부분을 잘라 최근 `block_size`개만 넣어서(`idx[:, -block_size:]`) 계속 생성한다.
 
+### Day 2 — 스스로 답해 보기
+
+**Q1. byte token과 BPE merge token의 차이는 무엇인가?**
+byte token(ID 4~259)은 byte 값 + 4로 처음부터 고정된 256개 재료다. 0~255 byte를 전부 갖고 있어서 어떤 글자든 표현은 되지만, 혼자서는 뜻이 없다(한글 한 글자는 byte 3개로 쪼개진다). merge token(ID 260~)은 train에서 가장 자주 붙어 나온 pair를 합쳐 새로 만든 조합이고, 펼치면 byte 여러 개다. merge가 하나 생길 때마다 vocab은 1 늘고, 같은 문장을 표현하는 시퀀스는 짧아진다.
+
+**Q2. 한글 한 글자가 3 byte인데 decode 후 원문이 복원되는 이유는 무엇인가?**
+merge는 byte를 순서대로 묶기만 하고 바꾸거나 버리지 않는다(무손실). decode는 각 ID의 bytes를 `id_to_token`에서 꺼내 전부 이어 붙인 뒤, 마지막에 한 번만 UTF-8로 해석한다. 그래서 token 경계가 한글 글자 중간에 걸려 있어도 이어 붙이면 원래 byte열이 되고 원문이 복원된다. (token 하나씩 따로 decode하면 깨진다.) `id_to_token`은 학습 때 `vocab[new] = vocab[a] + vocab[b]`로 미리 펼쳐 둔 표라서 decode에는 merges가 필요 없다. merges는 encode할 때 순서대로 다시 적용하는 규칙이다.
+
+**Q3. BPE 학습은 한 번 반복할 때 무엇을 고르고 어디에 기록하며, 언제 멈추는가?**
+- 고르기: 현재 ids의 인접 pair 빈도를 세고 가장 많이 나온 pair를 고른다. 동률이면 `(counts[p], -p[0], -p[1])` key로 ID가 작은 pair를 고른다.
+- 기록: 새 ID를 `len(id_to_token)`으로 정하고 `id_to_token`, `token_to_id`, `merges` 세 곳에 등록한다. 그리고 ids에 `merge_pair`를 적용해서 그 pair를 새 ID로 바꾼다.
+- 멈춤: vocab이 `vocab_size`에 도달하거나, pair가 없거나, 최대 빈도가 2 미만이면 멈춘다.
+
 ---
 
 ## 2. 핵심 구현
@@ -85,6 +98,15 @@ BERT는 문장 중간을 가린 뒤(MLM, masked language model) 앞뒤 문맥을
 판단한 지점과 틀리기 쉬운 부분을 씁니다.
 
 ### 2.1 BPE (`get_pair_counts`, `merge_pair`, `train`)
+
+- `get_pair_counts`: `zip(ids, ids[1:])`로 인접 pair를 센다. `[5,5,5]`면 (5,5)가 위치 0, 1에서 겹쳐서 2번으로 센다. 세는 건 겹쳐도 된다.
+- `merge_pair`: 반대로 치환은 겹치면 안 된다. 왼쪽부터 보다가 매칭되면 새 ID를 넣고 두 칸 건너뛴다. 그래서 `[5,5,5]`에 (5,5)를 합치면 `[99, 5]`가 된다. 입력 리스트는 건드리지 않고 새 리스트를 만든다.
+- `train` 동률 처리: 빈도가 같으면 `key=(counts[p], -p[0], -p[1])`로 ID가 작은 pair를 고른다. 이 규칙이 다르면 merge 순서가 달라져서 제공된 vocab과 결과가 어긋난다. (`"aaabdaaabac"`에서 (260,a)와 (a,b)가 2회 동률 → (a,b) 선택)
+- 새 ID = `len(id_to_token)`: 260, 261, ... 순서로 늘어난다. encode는 k번째 merge의 ID를 `260 + k`로 다시 계산하기 때문에, 이 규칙과 merges 순서가 맞아야 한다.
+- 멈춤 조건: 최대 빈도가 2 미만이면 멈춘다. 1번만 나온 pair를 합쳐도 길이가 줄지 않고 vocab만 낭비된다.
+- 갱신할 곳: `id_to_token`(decode용), `token_to_id`(역방향 사전), `merges`(encode용 규칙) 세 곳 + 학습 중인 `ids`. `id_to_token`이 빠지면 decode가, `merges`가 빠지면 encode가 틀어지고, `token_to_id`는 bytes → ID 역방향 조회라 같이 맞춰 둔다.
+- 확인: `tests/test_bpe.py` 17개 통과. 직접 학습한 merges가 `nsmc_bpe_vocab_smoke.json`(40개), `nsmc_bpe_vocab_light.json`(740개)과 순서까지 똑같았다.
+
 ### 2.2 Dataset (`GPTDatasetV1`)·Embedding
 ### 2.3 Attention (single-head, causal multi-head)
 ### 2.4 Block·GPT (LayerNorm, FeedForward, TransformerBlock, GPTModel, `calc_loss_batch`, generation)
@@ -134,6 +156,7 @@ AI 사용 자체는 감점 사유가 아닙니다. 사용 사실과 검증 과�
 | 출처 (교재 / HINTS.md 단계 / 동료 / AI) | 질문·참고 내용 | 먼저 시도한 것 | 직접 검증한 방법 |
 |---|---|---|---|
 | AI (Claude) | Day 1: Transformer Explainer에서 top-k·temperature가 확률을 바꾸는 원리, 내 가설(활성화 함수 차이)이 맞는지 개념 질의 | Transformer Explainer에서 k·Temperature 슬라이더를 직접 바꿔 보고 "활성화 함수 차이"라는 가설을 먼저 세움 | k=23에서 12번째 후보부터 <0.01%로 잘리고 1등(John) 확률이 올라가는 것을 화면으로 확인, `softmax(logits/T)`·top-k 재정규화 설명과 맞는지 비교 |
+| AI (Claude) | Day 2: 직접 구현한 `bpe.py`(get_pair_counts, merge_pair, train) 점검 요청, selfcheck 질문 3개(byte/merge token 차이, decode 복원 원리, train 한 바퀴) 개념 질의 | HINTS.md는 열지 않고 docstring 예시만 보고 TODO 3개를 먼저 직접 구현, `tests/test_bpe.py` 통과 확인 | `pytest tests/test_bpe.py` 17개 통과, `selfcheck --day 2` 통과. 직접 학습한 merges가 `nsmc_bpe_vocab_smoke.json`(40개)·`light.json`(740개)과 순서까지 일치 |
 
 ---
 
