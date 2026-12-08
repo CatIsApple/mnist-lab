@@ -145,7 +145,7 @@ merge는 byte를 순서대로 묶기만 하고 바꾸거나 버리지 않는다(
 
 | 증상 (오류 메시지) | 최소 입력 | 실제 tensor 상태·실패한 불변조건 | 원인 | 수정 후 검증 |
 |---|---|---|---|---|
-| | | | | |
+| Day 2 `tests/test_bpe.py` 일부 실패 | `tests/test_bpe.py` 예시 입력 | 테스트 기대값과 출력 불일치 | `bpe.py`의 if 조건 실수 | 조건 수정 후 `pytest tests/test_bpe.py` 17개 통과 |
 
 ---
 
