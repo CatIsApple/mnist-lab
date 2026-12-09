@@ -1,117 +1,95 @@
-# 과제 - mini GPT LLM 구현
+# Mini GPT · 가장 높은 확률을 알면서 왜 굳이 추첨할까?
 
-PyTorch 기본 모듈로 작은 GPT 계열 언어 모델을 구현하며 대규모 언어 모델(LLM)의 기본 개념과 동작 원리를 이해하는 교육용 과제입니다.
+**발표 주제**　모델이 학습한 확률분포를 생성 목적에 따라 어떻게 쓸까?<br>
+**실험 주제**　같은 Light GPT에 `이 영화는`을 100번 입력하고, 선택 규칙만 바꾸면 이어쓰기가 얼마나 달라질까?
 
-목표는 자연스러운 문장 생성이나 분류 정확도 경쟁이 아닙니다. 다음 흐름을 코드와 실험으로 연결하고, 각 구성 요소가 왜 필요한지 설명하는 것이 목표입니다.
+## 구현과 검증
 
-```text
-text -> BPE token -> next-token Dataset -> embedding
-     -> causal self-attention -> TransformerBlock x N -> logits -> loss / generation
-     -> out_head 교체 -> 마지막 non-pad 위치 -> 감성 분류
-```
+![NSMC 리뷰의 BPE 토큰화부터 문장 생성과 감성 분류까지. 전체 테스트 84개 통과.](report-assets/mini-gpt-architecture.png)
 
-세부 과제 안내는 함께 배포된 과제 문서 「과제 - GPT LLM 구현」을 먼저 읽으세요.
+![Smoke와 Light의 사전학습 검증 손실 및 감성 분류 정확도. Light 검증 손실은 7.064에서 5.633, 분류 정확도는 51.4%에서 58.4%로 변했다.](report-assets/mini-gpt-scale-results.png)
 
-## 빠른 시작
+<details>
+<summary>Day별 구현과 검증 근거</summary>
+
+| Day | 구성 요소 | 구현 내용 |
+| --- | --- | --- |
+| 2 | [Byte-level BPE](src/bpe.py) | 인접 토큰 쌍의 빈도를 세고, 가장 자주 나온 쌍을 병합해 순서를 기록했다. |
+| 3 | [Next-token Dataset](src/dataset.py) | 슬라이딩 윈도우를 만들고, 입력보다 한 칸 뒤의 토큰열을 정답으로 사용했다. |
+| 4–5 | [Single-head](src/attention_practice.py) · [Multi-head Attention](src/attention.py) | Scaled dot-product attention을 구현하고, 여러 헤드로 나눈 Q·K·V를 코잘 마스크와 함께 계산했다. |
+| 6 | [Transformer Block](src/model.py) | LayerNorm, GELU를 사용하는 FeedForward, 잔차 연결을 구현했다. |
+| 7 | [GPT와 Greedy 생성](src/model.py) · [손실 계산](src/train.py) | 임베딩부터 어휘별 로짓까지 연결하고, 교차 엔트로피와 다음 토큰을 하나씩 이어 붙이는 생성을 구현했다. |
+| 8 | [감성 분류](src/finetune.py) | 출력층을 긍정·부정 분류용으로 바꾸고, 마지막 실제 토큰의 로짓으로 분류했다. |
+
+사전학습과 분류의 학습 루프, 심화 실험의 샘플링 함수는 과제 제공 코드를 사용했다. 구현 과정과 AI 활용 내역은 [구현 보고서](REPORT.md)에 기록했다.
+
+미래 토큰을 바꿔도 이전 위치의 출력 차이는 0.0이었다. 작은 배치 하나를 200회 학습했을 때 손실은 5.718에서 0.0029로 줄었다. Basic은 모델 생성과 파라미터 수 확인까지 진행했다. [학습 곡선](report-assets/loss-curves.png)
+
+</details>
+
+## 구현에서 생긴 의문
+
+Light 모델에 `이 영화는`을 넣자 Greedy 출력에서 **“건가 있는건가 있는건가 있는”**이 반복됐다. 이 한 문장으로 모델이 배운 다른 표현까지 알 수 있을까?
+
+![가상 예시. 다음 토큰 A, B, C의 확률이 60%, 30%, 10%일 때 Greedy는 A를 100% 선택한다. 기본 Sampling은 A, B, C를 60%, 30%, 10% 확률로 선택한다.](report-assets/decoding-probability.svg)
+
+## 실험 · 같은 시작점에서 선택 규칙만 바꾸기
+
+![동일 Light GPT로 Greedy, 기본 Sampling, 낮은 온도, Top-k를 비교했다. 구절 3개, 전략 4개, 시드 100개로 각각 40토큰을 생성했다.](report-assets/decoding-setup.svg)
+
+## 결과 · 첫 선택과 이어쓰기 전체는 어떻게 달랐나?
+
+![이 영화는에서 관찰한 첫 토큰은 Greedy, 기본 Sampling, 낮은 온도, Top-k 순으로 1·84·58·20종이었다. 5회당 서로 다른 이어쓰기는 1·5·5·5개였다.](report-assets/decoding-interpretation.svg)
+
+**‘이 영화는’에서 첫 토큰이 20종으로 줄어든 Top-k도, 이후 39번의 선택을 거치면서 다섯 번마다 서로 다른 문자열 다섯 개를 냈다.** 문장의 자연스러움과 실제로 쓸 만한 후보 수는 아직 사람 평가 전이다. [실험 설계](DECODING_EXPERIMENT.md) · [전체 결과와 생성 예시](DECODING_RESULTS.md)
+
+## 해석 · 언제 1위를 고르고, 언제 분포에서 뽑을까?
+
+![같은 입력에서 1위 경로를 재현할 때는 Greedy, 여러 표현을 탐색할 때는 Sampling. Temperature는 확률의 집중도, Top-k는 후보 범위를 조절한다.](report-assets/decoding-purpose.svg)
+
+낮은 온도는 출력의 일관성을 높일 수 있다. 사실 정확성이 중요한 답변은 별도로 검증해야 한다.
+
+<details>
+<summary>사람의 표현과 모델의 분포는 얼마나 닮았을까?</summary>
+
+검증 리뷰에서 `재미` 뒤에는 49건 중 21건에서 `있`이 왔다. 같은 입력에서 모델의 Greedy는 100회 모두 `도`를 골랐다. 기본 Sampling이 따르는 것은 모델이 추정한 분포다.
+
+![재미와 정말 뒤의 사람 리뷰 빈도, 모델 확률, 전략별 선택 빈도](report-assets/first_token_distribution.png)
+
+</details>
+
+> **발표를 마치며**　사람들은 같은 말 뒤에도 서로 다른 감상을 이어 간다. 모델은 그 표현의 패턴을 배우면서, 거기에 담긴 사고의 흔적도 일부 배우는 걸까?
+
+<details>
+<summary>재현 환경과 실행 명령</summary>
+
+## 실행 방법
+
+명령은 이 README가 있는 `gpt-lab-v2_JK/`에서 실행한다.
 
 ```bash
 conda create -n gpt-lab python=3.12 -y
 conda activate gpt-lab
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 python download_data.py
-
-python tools/selfcheck.py --day 1
-```
-
-Day 1은 코드 없이 LLM과 GPT의 기본 개념을 공부하는 날입니다. TODO 구현은 Day 2의 BPE부터 시작합니다. 처음에는 전체 테스트가 실패하는 것이 정상입니다. 현재 Day의 TODO를 직접 구현하고 해당 테스트부터 통과시키세요.
-
-모든 명령은 프로젝트 루트(`README.md`가 있는 폴더)에서 실행합니다.
-
-### Mac
-
-1. [Miniconda](https://docs.conda.io/en/latest/miniconda.html)를 설치합니다. Apple Silicon은 `arm64`, Intel Mac은 `x86_64` 설치 파일을 선택합니다.
-2. 터미널을 새로 열고 위 "빠른 시작" 명령을 순서대로 실행합니다.
-
-### Windows
-
-1. [Miniconda](https://docs.conda.io/en/latest/miniconda.html) Windows 설치 파일을 설치합니다.
-2. 시작 메뉴에서 **Anaconda Prompt (miniconda3)** 를 열고 프로젝트 폴더로 이동합니다.
-   ```bat
-   cd C:\path\to\gpt-lab-v2
-   ```
-3. 위 "빠른 시작" 명령을 순서대로 실행합니다. PowerShell에서 `conda activate`가 동작하지 않으면 `conda init powershell` 실행 후 터미널을 다시 엽니다.
-
-### Colab
-
-모델 학습에는 GPU 런타임을 권장합니다. `gpt-lab.ipynb`를 Colab에서 열고 **런타임 -> 런타임 유형 변경**에서 GPU를 선택한 뒤 맨 위 환경설정 셀을 실행하면 저장소 URL과 GitHub token을 묻습니다. 저장소 URL은 `https://github.com/USERNAME/gpt-lab-v2`처럼 입력하고, 공개 저장소라면 token 입력란에서 Enter를 누릅니다.
-
-### 데이터
-
-`python download_data.py`가 NSMC 원본을 내려받아 다음 파일을 `data/`에 만듭니다. 노트북은 파일이 없으면 자동으로 실행합니다. 생성된 데이터와 checkpoint는 `.gitignore`에 포함되어 있으므로 commit하지 않습니다.
-
-| 파일 | 용도 |
-| --- | --- |
-| `data/nsmc_lm_train.txt`, `data/nsmc_lm_val.txt` | next-token 사전 학습 텍스트 |
-| `data/nsmc_sentiment_{train,val,test}.jsonl` | 감성 분류 데이터 |
-| `data/nsmc_bpe_vocab_smoke.json`, `data/nsmc_bpe_vocab_light.json` | 제공 BPE vocabulary |
-
-## 직접 구현하는 범위
-
-| Day | 파일 | 구현 대상 |
-| ---: | --- | --- |
-| 2 | `src/bpe.py` | `get_pair_counts`, `merge_pair`, `BPETokenizer.train`의 병합 루프 |
-| 3 | `src/dataset.py` | `GPTDatasetV1.__init__`의 슬라이딩 윈도 루프 |
-| 4 | `src/attention_practice.py` | `scaled_dot_product_attention` (Day 5에서 재사용) |
-| 5 | `src/attention.py` | `MultiHeadAttention.forward` |
-| 6 | `src/model.py` | `LayerNorm.forward`, `FeedForward.__init__`의 `self.layers`, `TransformerBlock.forward` |
-| 7 | `src/model.py` | `GPTModel.forward`, `generate_text_simple` |
-| 7 | `src/train.py` | `calc_loss_batch` |
-| 8 | `src/finetune.py` | `prepare_for_classification`, `last_token_logits` |
-
-이름과 구조는 교재 코드(`GPTDatasetV1`, `MultiHeadAttention`, `GPTModel`, `train_model_simple`, `train_classifier_simple` 등)를 따릅니다. BPE의 특수 token·encode·decode·save·load, `create_dataloader_v1`, 각 모듈의 생성자, GELU, `train_model_simple`·평가·checkpoint·sampling(`src/train.py`), 감성 데이터셋과 `train_classifier_simple`(`src/finetune.py`), 실행 규모별 설정(`src/configs.py`)은 제공됩니다. 제공 코드를 다시 작성할 필요는 없지만 핵심 함수가 어디서 호출되는지는 읽어야 합니다.
-
-TODO의 docstring에는 입력·출력 shape, 지켜야 할 조건, 자주 하는 실수가 있습니다. 그것만으로 막히면 `HINTS.md`의 힌트를 1단계부터 하나씩 여세요. 몇 단계 힌트를 사용했는지 `REPORT.md`의 "참고와 AI 사용"에 기록합니다.
-
-## Day별 진행
-
-Day는 학습 순서를 구분하는 이름입니다. 현재 Day의 테스트와 개념 질문을 확인했다면 날짜를 기다리지 말고 다음 Day로 진행하세요.
-
-각 Day의 TODO를 작성하기 전에 교재 『밑바닥부터 만들면서 배우는 LLM』의 해당 범위를 먼저 읽습니다. 읽을 범위와 교재와 다른 점은 과제 문서의 각 Day 절에 있습니다.
-
-| Day | 주제 | 먼저 읽을 교재 | 확인 명령 |
-| ---: | --- | --- | --- |
-| 1 | LLM과 GPT 기본 개념 (코드 없음) | 1장 전체(1.1~1.8) | `python tools/selfcheck.py --day 1` |
-| 2 | byte-level BPE | 2.1~2.5 | `python tools/selfcheck.py --day 2` |
-| 3 | Next-token Dataset과 Embedding | 2.6~2.8 | `python tools/selfcheck.py --day 3` |
-| 4 | Single-head Attention | 3.1~3.4, 3.5.1 | `python tools/selfcheck.py --day 4` |
-| 5 | Causal Multi-Head Attention | 3.5.2~3.5.3, 3.6 | `python tools/selfcheck.py --day 5` |
-| 6 | LayerNorm, FeedForward, TransformerBlock | 4.1~4.5 | `python tools/selfcheck.py --day 6` |
-| 7 | GPTModel, loss, greedy generation, Smoke 실행 | 4.6~4.7, 5.1.1~5.1.3, 5.2, 5.4 | `python tools/selfcheck.py --day 7 --trace` |
-| 8 | 감성 분류 head, Light 실행, 여건에 따른 Basic 확장 | 6.1~6.3, 6.5~6.7 | `python tools/selfcheck.py --day 8` |
-
-Day 1의 교재 1장 읽기 안내와 참고 자료(영상, 인터랙티브 시각화, 한국어 자료)는 과제 문서 7.1절에 있습니다. 모든 Day를 마치면 `python tools/selfcheck.py --all`로 전체 테스트를 확인하고 `REPORT.md`를 완성합니다.
-
-실행 규모는 Unit -> Smoke -> Light -> Basic 순서로 넓힙니다. 설정은 `src/configs.py`에 있으며, tokenizer와 모델의 vocabulary 크기가 같은지 `assert_vocab_match`로 확인합니다.
-
-| 규모 | 데이터·설정 | 진행 기준 |
-| --- | --- | --- |
-| Smoke | 5천 자, vocab 300, context 32 | 반드시 실행 |
-| Light | 10만 자, vocab 1000, context 64 | Smoke 통과 후 이어서 실행 |
-| Basic | 사전 학습 텍스트 전체(약 140만 자), vocab 3000, context 128 | 여건이 허락하는 범위까지 실행 |
-
-## AI 활용
-
-AI는 개념 이해, PyTorch API 확인, 자신이 작성한 코드의 오류 메시지 해석에 사용할 수 있습니다. TODO 함수 전체 구현이나 테스트 정답 코드를 생성해 붙여 넣는 용도로 사용하지 않습니다. 받은 설명은 작은 tensor, 테스트, PyTorch 공식 동작 중 하나로 직접 검증하고 `REPORT.md`에 기록합니다.
-
-## 완료 기준
-
-```bash
 python tools/selfcheck.py --all
 ```
 
-- 직접 구현 대상 TODO 완성과 전체 테스트 통과
-- Smoke 실행 후 Light, 가능한 범위의 Basic 실행과 결과 기록
-- BPE, embedding, causal self-attention, TransformerBlock, next-token loss, autoregressive generation, classification의 역할을 코드 없이 설명
-- `REPORT.md`와 AI·참고 기록 작성
+| 확인할 내용 | 명령 또는 파일 |
+| --- | --- |
+| GPT 순전파의 텐서 모양과 생성 검증 | `python tools/selfcheck.py --day 7 --trace` |
+| 감성 분류와 패딩 처리 검증 | `python tools/selfcheck.py --day 8` |
+| Smoke·Light 학습과 분류 | [과제 노트북](gpt-lab.ipynb) |
+| Day별 구현 힌트 | [HINTS.md](HINTS.md) |
 
-자연스러운 생성 결과, 높은 분류 정확도, 하이퍼파라미터 탐색 결과는 완료 기준이 아닙니다.
+디코딩 실험에는 `data/light_ckpt.pth`가 필요하다. [과제 노트북](gpt-lab.ipynb)의 Light 사전학습 셀을 실행하면 생성된다. 기존 실험 결과를 보존하려면 새 출력 경로를 지정한다.
+
+```bash
+python -m tools.decoding_experiment generate \
+  --checkpoint data/light_ckpt.pth --out data/decoding_run_new
+python -m tools.decoding_experiment summarize --out data/decoding_run_new
+```
+
+실험 코드는 [tools/decoding_experiment.py](tools/decoding_experiment.py)에 있다. 실행 기록, 생성 예시, 집계표와 그래프는 지정한 출력 폴더에 저장된다.
+
+</details>
