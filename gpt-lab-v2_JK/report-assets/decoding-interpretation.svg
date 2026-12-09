@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="468" viewBox="0 0 960 468" role="img" aria-labelledby="title desc">
+<title id="title">첫 선택의 폭과 40토큰 이어쓰기의 다양성</title>
+<desc id="desc">막대는 100회 중 첫 토큰 종류, 채운 원은 5회당 고유한 이어쓰기 수를 나타낸다.</desc>
+<rect width="960" height="468" rx="16" fill="#f5f8fb"/>
+<g font-family="Apple SD Gothic Neo, Malgun Gothic, sans-serif" fill="#152d42">
+<text x="32" y="48" font-size="29" font-weight="700">첫 선택의 폭이 줄어도 이어쓰기는 갈라졌다</text>
+<text x="32" y="81" font-size="18">시작 구절 ‘이 영화는’ · 같은 Light 모델 · 전략별 100회 생성</text>
+<rect x="20" y="103" width="920" height="280" rx="12" fill="white"/>
+<text x="40" y="142" font-weight="700" font-size="19">선택 규칙</text>
+<text x="230" y="142" font-weight="700" font-size="19">첫 토큰 종류 / 100회</text>
+<text x="617" y="142" font-weight="700" font-size="19">서로 다른 40토큰 이어쓰기 / 5회</text>
+<text x="40" y="190" font-size="20">Greedy</text><rect x="230" y="176" width="282" height="14" rx="4" fill="#edf2f7"/><rect x="230" y="176" width="2.82" height="14" rx="2" fill="#356499"/><text x="526" y="190" font-size="19">1종</text>
+<circle cx="627" cy="184" r="10" fill="#187b6d" stroke="#59867f" stroke-width="1.5"/>
+<circle cx="661" cy="184" r="10" fill="#ffffff" stroke="#59867f" stroke-width="1.5"/>
+<circle cx="695" cy="184" r="10" fill="#ffffff" stroke="#59867f" stroke-width="1.5"/>
+<circle cx="729" cy="184" r="10" fill="#ffffff" stroke="#59867f" stroke-width="1.5"/>
+<circle cx="763" cy="184" r="10" fill="#ffffff" stroke="#59867f" stroke-width="1.5"/>
+<text x="803" y="190" font-size="19">1개</text>
+<text x="40" y="245" font-size="20">기본 Sampling</text><rect x="230" y="231" width="282" height="14" rx="4" fill="#edf2f7"/><rect x="230" y="231" width="236.88" height="14" rx="2" fill="#356499"/><text x="526" y="245" font-size="19">84종</text>
+<circle cx="627" cy="239" r="10" fill="#187b6d" stroke="#59867f" stroke-width="1.5"/>
+<circle cx="661" cy="239" r="10" fill="#187b6d" stroke="#59867f" stroke-width="1.5"/>
+<circle cx="695" cy="239" r="10" fill="#187b6d" stroke="#59867f" stroke-width="1.5"/>
+<circle cx="729" cy="239" r="10" fill="#187b6d" stroke="#59867f" stroke-width="1.5"/>
+<circle cx="763" cy="239" r="10" fill="#187b6d" stroke="#59867f" stroke-width="1.5"/>
+<text x="803" y="245" font-size="19">5개</text>
+<text x="40" y="300" font-size="20">온도 0.5</text><rect x="230" y="286" width="282" height="14" rx="4" fill="#edf2f7"/><rect x="230" y="286" width="163.56" height="14" rx="2" fill="#356499"/><text x="526" y="300" font-size="19">58종</text>
+<circle cx="627" cy="294" r="10" fill="#187b6d" stroke="#59867f" stroke-width="1.5"/>
+<circle cx="661" cy="294" r="10" fill="#187b6d" stroke="#59867f" stroke-width="1.5"/>
+<circle cx="695" cy="294" r="10" fill="#187b6d" stroke="#59867f" stroke-width="1.5"/>
+<circle cx="729" cy="294" r="10" fill="#187b6d" stroke="#59867f" stroke-width="1.5"/>
+<circle cx="763" cy="294" r="10" fill="#187b6d" stroke="#59867f" stroke-width="1.5"/>
+<text x="803" y="300" font-size="19">5개</text>
+<text x="40" y="355" font-size="20">Top-k 20</text><rect x="230" y="341" width="282" height="14" rx="4" fill="#edf2f7"/><rect x="230" y="341" width="56.40" height="14" rx="2" fill="#356499"/><text x="526" y="355" font-size="19">20종</text>
+<circle cx="627" cy="349" r="10" fill="#187b6d" stroke="#59867f" stroke-width="1.5"/>
+<circle cx="661" cy="349" r="10" fill="#187b6d" stroke="#59867f" stroke-width="1.5"/>
+<circle cx="695" cy="349" r="10" fill="#187b6d" stroke="#59867f" stroke-width="1.5"/>
+<circle cx="729" cy="349" r="10" fill="#187b6d" stroke="#59867f" stroke-width="1.5"/>
+<circle cx="763" cy="349" r="10" fill="#187b6d" stroke="#59867f" stroke-width="1.5"/>
+<text x="803" y="355" font-size="19">5개</text>
+<text x="32" y="418" font-size="18" font-weight="700">온도와 Top-k는 첫 토큰의 선택 폭을 줄였다. 세 샘플링 조건의 이어쓰기는 5개씩 달랐다.</text><text x="32" y="448" font-size="16">이어쓰기는 문자열로 중복을 판정했다. 문장의 의미와 품질은 사람 평가가 필요하다.</text></g></svg>

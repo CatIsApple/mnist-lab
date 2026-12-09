@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="380" viewBox="0 0 960 380" role="img" aria-labelledby="title"><title id="title">60·30·10의 가상 분포에서 Greedy와 기본 Sampling의 선택 확률</title><g font-family="Apple SD Gothic Neo, Malgun Gothic, sans-serif"><rect x="0" y="0" width="960" height="380" rx="14" fill="#f3f7fa"/><text x="30" y="40" fill="#172d40" font-size="25" font-weight="700">가상 예시  ·  같은 문맥, 같은 다음 토큰 확률</text>
+<rect x="30" y="65" width="540" height="54" rx="0" fill="#305c91"/>
+<text x="41" y="99" fill="white" font-size="19" font-weight="700">A  60%</text>
+<rect x="570" y="65" width="270" height="54" rx="0" fill="#187365"/>
+<text x="581" y="99" fill="white" font-size="19" font-weight="700">B  30%</text>
+<rect x="840" y="65" width="90" height="54" rx="0" fill="#945314"/>
+<text x="851" y="99" fill="white" font-size="19" font-weight="700">C  10%</text>
+<text x="225" y="154" fill="#172d40" font-size="28" font-weight="400">↓</text>
+<rect x="30" y="167" width="440" height="153" rx="12" fill="white"/>
+<text x="50" y="205" fill="#172d40" font-size="25" font-weight="700">Greedy</text>
+<text x="50" y="238" fill="#172d40" font-size="21" font-weight="400">매번 1위 선택</text>
+<text x="50" y="296" fill="#172d40" font-size="17" font-weight="400">선택 확률</text>
+<rect x="133" y="269" width="310" height="39" rx="0" fill="#305c91"/>
+<text x="141" y="296" fill="white" font-size="19" font-weight="700">A</text>
+<text x="685" y="154" fill="#172d40" font-size="28" font-weight="400">↓</text>
+<rect x="490" y="167" width="440" height="153" rx="12" fill="white"/>
+<text x="510" y="205" fill="#172d40" font-size="25" font-weight="700">기본 Sampling</text>
+<text x="510" y="238" fill="#172d40" font-size="21" font-weight="400">원래 확률대로 추첨 · T = 1</text>
+<text x="510" y="296" fill="#172d40" font-size="17" font-weight="400">선택 확률</text>
+<rect x="593" y="269" width="186" height="39" rx="0" fill="#305c91"/>
+<text x="601" y="296" fill="white" font-size="19" font-weight="700">A</text>
+<rect x="779" y="269" width="93" height="39" rx="0" fill="#187365"/>
+<text x="787" y="296" fill="white" font-size="19" font-weight="700">B</text>
+<rect x="872" y="269" width="31" height="39" rx="0" fill="#945314"/>
+<text x="880" y="296" fill="white" font-size="19" font-weight="700">C</text>
+<text x="30" y="357" fill="#172d40" font-size="21" font-weight="700">A를 가장 자주 고르면서도 B와 C로 이어질 가능성을 남길 수 있다.</text></g></svg>
