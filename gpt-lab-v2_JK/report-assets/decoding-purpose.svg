@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="324" viewBox="0 0 960 324" role="img" aria-labelledby="title"><title id="title">생성 목적에 맞춰 선택하는 디코딩 전략</title><g font-family="Apple SD Gothic Neo, Malgun Gothic, sans-serif"><rect x="0" y="0" width="960" height="324" rx="14" fill="#f3f7fa"/><text x="30" y="42" fill="#172d40" font-size="21" font-weight="700">생성 목적</text>
+<text x="495" y="42" fill="#172d40" font-size="21" font-weight="700">선택할 전략</text>
+<rect x="25" y="60" width="910" height="53" rx="8" fill="white"/>
+<text x="41" y="95" fill="#172d40" font-size="21" font-weight="400">동일 입력에서 1위 경로 재현</text>
+<text x="436" y="95" fill="#172d40" font-size="25" font-weight="400">→</text>
+<text x="495" y="95" fill="#305c91" font-size="21" font-weight="700">Greedy  ·  매 단계 1위 선택</text>
+<rect x="25" y="124" width="910" height="53" rx="8" fill="white"/>
+<text x="41" y="159" fill="#172d40" font-size="21" font-weight="400">가능한 이어쓰기 여러 개 탐색</text>
+<text x="436" y="159" fill="#172d40" font-size="25" font-weight="400">→</text>
+<text x="495" y="159" fill="#187365" font-size="21" font-weight="700">Sampling  ·  확률에 따라 선택</text>
+<rect x="25" y="188" width="910" height="53" rx="8" fill="white"/>
+<text x="41" y="223" fill="#172d40" font-size="21" font-weight="400">상위 후보를 더 자주 선택</text>
+<text x="436" y="223" fill="#172d40" font-size="25" font-weight="400">→</text>
+<text x="495" y="223" fill="#187365" font-size="21" font-weight="700">Temperature ↓  ·  확률 집중</text>
+<rect x="25" y="252" width="910" height="53" rx="8" fill="white"/>
+<text x="41" y="287" fill="#172d40" font-size="21" font-weight="400">낮은 순위 후보를 추첨에서 제외</text>
+<text x="436" y="287" fill="#172d40" font-size="25" font-weight="400">→</text>
+<text x="495" y="287" fill="#187365" font-size="21" font-weight="700">Top-k  ·  후보 범위 제한</text></g></svg>

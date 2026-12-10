@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="460" viewBox="0 0 960 460" role="img" aria-labelledby="title desc">
+<title id="title">같은 시작에서 리뷰 한 편을 요청할 때와 여러 초안을 탐색할 때</title>
+<desc id="desc">왼쪽은 Greedy로 한 번 생성해 답변 한 개를 받는 상황이다. 오른쪽은 같은 구절에서 기본 Sampling으로 독립적으로 100회 생성한 상황이다. A, B, C는 서로 다른 생성 결과를 뜻한다.</desc>
+<rect width="960" height="460" rx="18" fill="#f3f7fa"/>
+<g font-family="Apple SD Gothic Neo, Malgun Gothic, sans-serif" fill="#172d40">
+<text x="32" y="45" font-size="29" font-weight="700">“이 영화는…” 뒤에 어떤 리뷰를 보고 싶은가?</text>
+<text x="32" y="82" font-size="19">같은 Light 모델 · 시작 구절 “이 영화는” · 한 편당 40토큰</text>
+<rect x="26" y="110" width="444" height="273" rx="14" fill="white"/><text x="46" y="152" fill="#305c91" font-size="25" font-weight="700">리뷰 한 편을 받고 싶다</text><text x="46" y="185" font-size="19">“이 영화에 대한 리뷰 하나 써 줘.”</text><text x="46" y="230" font-size="19">Greedy · 매 단계 1위 선택</text>
+<rect x="46" y="250" width="150" height="46" rx="8" fill="#305c91"/><text x="121" y="280" text-anchor="middle" fill="white" font-size="19">리뷰 한 편</text>
+<text x="46" y="351" font-weight="700" fill="#305c91" font-size="21">한 번 요청 → 답변 하나</text>
+<rect x="490" y="110" width="444" height="273" rx="14" fill="white"/><text x="510" y="152" fill="#187365" font-size="25" font-weight="700">여러 리뷰 초안</text><text x="510" y="185" font-size="19">같은 시작에서 다른 표현을 보고 싶다</text><text x="510" y="230" font-size="19">기본 Sampling · 토큰 확률대로 추첨</text>
+<rect x="510" y="250" width="94" height="46" rx="8" fill="#187365"/><text x="557" y="280" text-anchor="middle" fill="white" font-size="19">초안 A</text>
+<rect x="615" y="250" width="94" height="46" rx="8" fill="#187365"/><text x="662" y="280" text-anchor="middle" fill="white" font-size="19">초안 B</text>
+<rect x="720" y="250" width="94" height="46" rx="8" fill="#187365"/><text x="767" y="280" text-anchor="middle" fill="white" font-size="19">초안 C</text>
+<text x="840" y="281" font-size="23">…</text><text x="510" y="351" font-weight="700" fill="#187365" font-size="21">100회 → 서로 다른 문자열 100개</text>
+<text x="32" y="420" font-size="18">초안은 한 모델이 생성한 글이다. 실제 관객 100명의 의견은 그들이 직접 쓴 리뷰에서 확인한다.</text></g></svg>

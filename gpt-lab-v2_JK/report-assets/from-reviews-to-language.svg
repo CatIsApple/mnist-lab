@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="478" viewBox="0 0 1024 478" role="img" aria-labelledby="title desc">
+  <title id="title">같은 시작에서 여러 감상이 나오는 이유</title>
+  <desc id="desc">서로 다른 영화 리뷰에서 GPT는 문맥에 따른 다음 토큰의 확률을 학습한다. 같은 구절에서도 매 단계 확률에 따라 토큰을 뽑으면 여러 이어쓰기가 가능하다. 문구와 확률 막대는 개념 설명용 예시다.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 8 4 0 8Z" fill="#547485"/></marker>
+  </defs>
+  <rect width="1024" height="478" rx="18" fill="#f3f7fa"/>
+  <g font-family="Apple SD Gothic Neo, Malgun Gothic, Noto Sans KR, sans-serif" fill="#192f40">
+    <text x="32" y="46" font-size="29" font-weight="700">같은 “이 영화는…” 뒤에, 사람마다 다른 말이 온다</text>
+    <text x="33" y="78" font-size="17" fill="#4c6374">개념 예시 · 문구와 막대는 원리를 설명하기 위해 구성했다.</text>
+    <rect x="28" y="105" width="282" height="224" rx="14" fill="white"/>
+    <rect x="370" y="105" width="284" height="224" rx="14" fill="white"/>
+    <rect x="714" y="105" width="282" height="224" rx="14" fill="white"/>
+    <g font-size="22" font-weight="700">
+      <text x="47" y="144">사람들이 쓴 감상</text>
+      <text x="389" y="144">모델이 배운 분포</text>
+      <text x="733" y="144">생성 가능한 이어쓰기</text>
+    </g>
+    <g fill="none" stroke="#547485" stroke-width="2.5" marker-end="url(#arrow)">
+      <path d="M316 218h46"/><path d="M660 218h46"/>
+    </g>
+    <g fill="#4c6374" font-size="15" text-anchor="middle"><text x="339" y="198">학습</text><text x="683" y="198">추첨</text></g>
+    <g fill="#e9eff6"><rect x="47" y="169" width="235" height="40" rx="10"/><rect x="47" y="219" width="235" height="40" rx="10"/><rect x="47" y="269" width="235" height="40" rx="10"/></g>
+    <g font-size="18"><text x="60" y="195">“배우들 연기가 좋았다.”</text><text x="60" y="245">“결말은 조금 아쉬웠다.”</text><text x="60" y="295">“음악이 오래 남는다.”</text></g>
+    <text x="390" y="181" font-size="18">이 문맥의 다음 토큰 확률</text>
+    <g fill="#365f8e"><rect x="425" y="204" width="173" height="18" rx="4"/><rect x="425" y="239" width="86" height="18" rx="4"/><rect x="425" y="274" width="29" height="18" rx="4"/></g>
+    <g font-size="17"><text x="392" y="219">A</text><text x="392" y="254">B</text><text x="392" y="289">C</text></g>
+    <text x="734" y="181" font-size="18">“이 영화는…”</text>
+    <path d="M742 194v100m0-79h14m-14 39h14m-14 39h14" stroke="#187365" stroke-width="2" fill="none"/>
+    <g fill="#175e55" font-size="18"><text x="764" y="220">연기가 인상적이다.</text><text x="764" y="259">끝이 아쉽다.</text><text x="764" y="298">음악을 다시 듣고 싶다.</text></g>
+    <rect x="28" y="352" width="968" height="99" rx="14" fill="#153c40"/>
+    <text x="51" y="384" font-size="17" fill="#a9ded1">발표를 마치며 · 나의 결론</text>
+    <text x="51" y="424" font-size="23" font-weight="700" fill="white">AI는 사람들의 표현에 담긴 다양한 생각과 관점도 함께 배운다고 생각합니다.</text>
+  </g>
+</svg>

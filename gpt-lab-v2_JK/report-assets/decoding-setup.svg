@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="346" viewBox="0 0 960 346" role="img" aria-labelledby="title"><title id="title">디코딩 실험 설계와 네 가지 선택 규칙</title><g font-family="Apple SD Gothic Neo, Malgun Gothic, sans-serif"><rect x="0" y="0" width="960" height="346" rx="14" fill="#f3f7fa"/><text x="30" y="42" fill="#172d40" font-size="23" font-weight="700">고정한 것</text>
+<text x="189" y="42" fill="#172d40" font-size="21" font-weight="400">Light GPT 가중치  ·  시작 구절  ·  생성 길이 40토큰</text>
+<text x="30" y="88" fill="#172d40" font-size="23" font-weight="700">바꾼 것</text>
+<text x="189" y="88" fill="#172d40" font-size="21" font-weight="400">다음 토큰 선택 규칙</text>
+<rect x="30" y="116" width="213" height="121" rx="10" fill="white"/>
+<rect x="30" y="116" width="213" height="5" rx="0" fill="#305c91"/>
+<text x="43" y="155" fill="#172d40" font-size="23" font-weight="700">Greedy</text>
+<text x="43" y="190" fill="#172d40" font-size="19" font-weight="400">1위 선택</text>
+<text x="43" y="219" fill="#172d40" font-size="16" font-weight="400">추첨 없음</text>
+<rect x="258" y="116" width="213" height="121" rx="10" fill="white"/>
+<rect x="258" y="116" width="213" height="5" rx="0" fill="#187365"/>
+<text x="271" y="155" fill="#172d40" font-size="23" font-weight="700">기본 Sampling</text>
+<text x="271" y="190" fill="#172d40" font-size="19" font-weight="400">분포대로 추첨</text>
+<text x="271" y="219" fill="#172d40" font-size="16" font-weight="400">T = 1</text>
+<rect x="486" y="116" width="213" height="121" rx="10" fill="white"/>
+<rect x="486" y="116" width="213" height="5" rx="0" fill="#187365"/>
+<text x="499" y="155" fill="#172d40" font-size="23" font-weight="700">낮은 온도</text>
+<text x="499" y="190" fill="#172d40" font-size="19" font-weight="400">상위 확률에 집중</text>
+<text x="499" y="219" fill="#172d40" font-size="16" font-weight="400">T = 0.5</text>
+<rect x="714" y="116" width="213" height="121" rx="10" fill="white"/>
+<rect x="714" y="116" width="213" height="5" rx="0" fill="#187365"/>
+<text x="727" y="155" fill="#172d40" font-size="23" font-weight="700">Top-k</text>
+<text x="727" y="190" fill="#172d40" font-size="19" font-weight="400">상위 후보만 추첨</text>
+<text x="727" y="219" fill="#172d40" font-size="16" font-weight="400">k = 20, T = 1</text>
+<text x="30" y="282" fill="#172d40" font-size="24" font-weight="700">3개 시작 구절   ×   4개 전략   ×   100회   =   1,200개 이어쓰기</text>
+<text x="30" y="320" fill="#172d40" font-size="19" font-weight="400">각 시도는 ‘이 영화는’, ‘재미’, ‘정말’ 중 하나의 원래 구절에서 다시 시작한다.</text></g></svg>
