@@ -49,9 +49,9 @@
 
 40토큰 전체를 비교해도 Greedy는 100번 모두 같은 문자열을 생성했고 샘플링 세 조건은 각각 100개의 서로 다른 문자열을 생성했다. 문장의 자연스러움은 아직 사람 평가 전이다. [실험 설계](DECODING_EXPERIMENT.md) · [전체 측정 결과와 생성 예시](DECODING_RESULTS.md)
 
-## 해석 · 리뷰 하나를 재현할 때와 여러 초안을 탐색할 때
+## 해석 · 리뷰 한 편을 요청할 때와 여러 초안을 탐색할 때
 
-![같은 시작 구절로 독립적으로 100회 생성한 결과. Greedy는 같은 초안 하나를 재현했고 기본 Sampling은 100개의 서로 다른 문자열을 생성했다.](report-assets/review-generation-goals.svg)
+![왼쪽은 한 번 요청해 Greedy로 리뷰 한 편을 받는 예시. 오른쪽은 같은 구절에서 기본 Sampling으로 100회 생성해 서로 다른 초안을 얻은 예시.](report-assets/review-generation-goals.svg)
 
 ![설명용 가상 분포. Greedy는 60% 후보 A만 선택하고, 기본 Sampling은 A·B·C 각각에 60%·30%·10%의 선택 확률을 준다.](report-assets/decoding-probability.svg)
 

@@ -4,7 +4,7 @@
 
 ## 실험을 활용한다면
 
-![같은 시작 구절로 독립적으로 100회 생성한 결과. Greedy는 같은 초안 하나를 재현했고 기본 Sampling은 100개의 서로 다른 문자열을 생성했다.](gpt-lab-v2_JK/report-assets/review-generation-goals.svg)
+![왼쪽은 한 번 요청해 Greedy로 리뷰 한 편을 받는 예시. 오른쪽은 같은 구절에서 기본 Sampling으로 100회 생성해 서로 다른 초안을 얻은 예시.](gpt-lab-v2_JK/report-assets/review-generation-goals.svg)
 
 ## 나의 결론
 
