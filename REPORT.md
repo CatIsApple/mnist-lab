@@ -108,7 +108,21 @@ merge는 byte를 순서대로 묶기만 하고 바꾸거나 버리지 않는다(
 - 확인: `tests/test_bpe.py` 17개 통과. 직접 학습한 merges가 `nsmc_bpe_vocab_smoke.json`(40개), `nsmc_bpe_vocab_light.json`(740개)과 순서까지 똑같았다.
 
 ### 2.2 Dataset (`GPTDatasetV1`)·Embedding
+
+- input은 현재 위치부터 `max_length`개, target은 바로 다음 위치부터 같은 길이로 자른다. `[10, 11, 12, 13, 14]`에서 길이가 3이면 첫 input은 `[10, 11, 12]`, target은 `[11, 12, 13]`이다. 이렇게 두면 input의 각 위치에 다음 token 정답이 하나씩 붙는다.
+- `stride`는 다음 창이 어디서 시작하는지 정한다. 길이가 3이고 stride가 1이면 다음 input은 `[11, 12, 13]`이라 앞 창과 2개가 겹친다. stride를 줄이면 같은 텍스트에서 창을 더 촘촘히 뽑는다. 마지막 input 뒤에 target으로 쓸 token이 하나 더 있어야 해서 `range`의 끝은 `len(token_ids) - max_length`로 잡았다.
+- 한글 리뷰 첫 배치에서 input은 `[240, 185, 160, …, 288]`, target은 `[185, 160, 270, …, 192]`였다. `input[1:] == target[:-1]`이 `True`였고, decode할 때 창 양 끝에 나온 `�`는 UTF-8 글자가 byte 중간에서 잘린 결과다.
+- token embedding은 token ID를 벡터로 바꾸고, position embedding은 그 token이 창에서 몇 번째에 있는지 벡터로 더해 준다. 예제에서 `(2, 4, 8) + (4, 8)`의 결과는 `(2, 4, 8)`이었다. 같은 token ID `7`도 위치를 더한 뒤 0번과 1번 벡터를 비교하니 `False`가 나왔다.
+
 ### 2.3 Attention (single-head, causal multi-head)
+
+**Day 4 — Single-head**
+
+- `Q @ K.transpose(-2, -1)`의 `(i, j)` 점수는 i번 token의 query가 j번 token의 key와 얼마나 맞는지 나타낸다. `sqrt(D)`로 나누고 행마다 softmax를 적용하면 무엇을 얼마나 참고할지 정해지고, 그 비율로 `V`를 가중합하면 각 위치의 context가 나온다.
+- `T=3`, `D=2` 예제에서 첫 query의 weight는 `[0.401, 0.198, 0.401]`, context는 `[0.802, 0.599]`였고 각 행의 weight 합은 모두 1이었다. `D=64` 예제에서는 가장 높은 weight가 scaling 전 `0.873`에서 scaling 후 `0.365`로 내려갔다. 차원이 커져 내적 점수 차이가 커질 때 softmax가 한쪽으로 몰리는 걸 줄여 준다.
+- causal mask는 대각선 위쪽을 `-inf`로 채운 뒤 softmax해서 미래 weight를 0으로 만든다. 첫 token은 자기 자신만 볼 수 있어서 첫 행이 `[1, 0, 0, 0, 0]`이 됐다. 대각선까지 가리면 첫 행에서 볼 수 있는 token이 하나도 없다.
+- 마지막 두 축만 써서 `(B, H, T, D)` 입력에서도 같은 계산을 쓸 수 있게 했다. dropout은 `V`와 곱할 weight에 적용하고, 반환하는 weight는 softmax 직후 값이라 행의 합을 확인할 수 있다.
+
 ### 2.4 Block·GPT (LayerNorm, FeedForward, TransformerBlock, GPTModel, `calc_loss_batch`, generation)
 ### 2.5 분류 (`prepare_for_classification`, `last_token_logits`)
 
@@ -117,8 +131,9 @@ merge는 byte를 순서대로 묶기만 하고 바꾸거나 버리지 않는다(
 ## 3. 검증 결과
 
 - 전체 테스트 결과 (`python tools/selfcheck.py --all`):
+- Day 3 `selfcheck --day 3` 6개 통과, Day 4 `selfcheck --day 4` 10개 통과.
 - 초기 loss와 `ln(vocab_size)` 비교: ____ vs ____
-- causal mask 확인 (mask 적용 전·후 attention matrix, 미래 token 변경 실험):
+- causal mask 확인 (Day 4 single-head): mask를 끄면 미래 칸에도 weight가 있고 켜면 대각선 위쪽은 전부 0이었다. 위치 3~4의 token을 바꿔도 위치 0~2의 context는 `torch.allclose`가 `True`였다.
 - tiny-batch overfit: 초기 loss ____ -> 최종 loss ____ (____ step)
 
 ---
@@ -146,6 +161,8 @@ merge는 byte를 순서대로 묶기만 하고 바꾸거나 버리지 않는다(
 | 증상 (오류 메시지) | 최소 입력 | 실제 tensor 상태·실패한 불변조건 | 원인 | 수정 후 검증 |
 |---|---|---|---|---|
 | Day 2 `tests/test_bpe.py` 일부 실패 | `tests/test_bpe.py` 예시 입력 | 테스트 기대값과 출력 불일치 | `bpe.py`의 if 조건 실수 | 조건 수정 후 `pytest tests/test_bpe.py` 17개 통과 |
+| Day 3 `ModuleNotFoundError: No module named 'dataset'` | Colab에서 `from dataset import GPTDatasetV1` | import에서 멈춰 배치가 만들어지지 않음 | 새 런타임 Python 검색 경로에 과제의 `src/`가 없었음 | 환경설정 4개와 Smoke vocab 셀을 다시 실행한 뒤 Colab에서 6개 통과 및 input/target 비교 `True` 확인 |
+| Day 4 `NotImplementedError` | `T=3`, `D=2`에서 `scaled_dot_product_attention(x, x, x)` | context와 weight가 반환되지 않음 | attention 계산이 TODO로 남아 있었음 | 구현 후 `selfcheck --day 4` 10개 통과, 행 합 1과 미래 weight 0 확인 |
 
 ---
 
@@ -157,6 +174,7 @@ AI 사용 자체는 감점 사유가 아닙니다. 사용 사실과 검증 과�
 |---|---|---|---|
 | AI (Claude) | Day 1: Transformer Explainer에서 top-k·temperature가 확률을 바꾸는 원리, 내 가설(활성화 함수 차이)이 맞는지 개념 질의 | Transformer Explainer에서 k·Temperature 슬라이더를 직접 바꿔 보고 "활성화 함수 차이"라는 가설을 먼저 세움 | k=23에서 12번째 후보부터 <0.01%로 잘리고 1등(John) 확률이 올라가는 것을 화면으로 확인, `softmax(logits/T)`·top-k 재정규화 설명과 맞는지 비교 |
 | AI (Claude) | Day 2: 직접 구현한 `bpe.py`(get_pair_counts, merge_pair, train) 점검 요청, selfcheck 질문 3개(byte/merge token 차이, decode 복원 원리, train 한 바퀴) 개념 질의 | HINTS.md는 열지 않고 docstring 예시만 보고 TODO 3개를 먼저 직접 구현, `tests/test_bpe.py` 통과 확인 | `pytest tests/test_bpe.py` 17개 통과, `selfcheck --day 2` 통과. 직접 학습한 merges가 `nsmc_bpe_vocab_smoke.json`(40개)·`light.json`(740개)과 순서까지 일치 |
+| AI (Codex) | Day 3: Colab import 오류 해결과 보고서 정리. Day 4: attention 함수 구현, 예제 실행과 보고서 정리 | Day 3의 Dataset 슬라이딩 윈도는 먼저 구현해 커밋함 | Day 3·4 `selfcheck`와 노트북 예제 실행 결과로 배치, 임베딩 shape, causal mask를 확인함 |
 
 ---
 
