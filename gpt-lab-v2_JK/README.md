@@ -53,7 +53,6 @@
 
 ![왼쪽은 한 번 요청해 Greedy로 리뷰 한 편을 받는 예시. 오른쪽은 같은 구절에서 기본 Sampling으로 100회 생성해 서로 다른 초안을 얻은 예시.](report-assets/review-generation-goals.svg)
 
-![설명용 가상 분포. Greedy는 60% 후보 A만 선택하고, 기본 Sampling은 A·B·C 각각에 60%·30%·10%의 선택 확률을 준다.](report-assets/decoding-probability.svg)
 
 ![생성 목적에 따른 선택. 같은 출력 재현은 Greedy, 다양한 초안 탐색은 Sampling, 확률 집중은 낮은 Temperature, 후보 제한은 Top-k.](report-assets/decoding-purpose.svg)
 
