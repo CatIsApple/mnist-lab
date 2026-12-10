@@ -29,7 +29,7 @@
     <path d="M742 194v100m0-79h14m-14 39h14m-14 39h14" stroke="#187365" stroke-width="2" fill="none"/>
     <g fill="#175e55" font-size="18"><text x="764" y="220">연기가 인상적이다.</text><text x="764" y="259">끝이 아쉽다.</text><text x="764" y="298">음악을 다시 듣고 싶다.</text></g>
     <rect x="28" y="352" width="968" height="99" rx="14" fill="#153c40"/>
-    <text x="51" y="384" font-size="17" fill="#a9ded1">발표를 마치며 · 나의 질문</text>
-    <text x="51" y="424" font-size="25" font-weight="700" fill="white">사람의 표현을 배우다 보면, 그 안에 담긴 생각의 흔적도 배울까?</text>
+    <text x="51" y="384" font-size="17" fill="#a9ded1">발표를 마치며 · 나의 결론</text>
+    <text x="51" y="424" font-size="23" font-weight="700" fill="white">AI는 사람들의 표현에 담긴 다양한 생각과 관점도 함께 배운다고 생각합니다.</text>
   </g>
 </svg>
